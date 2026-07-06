@@ -8,13 +8,17 @@
 
 config_version=5
 
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
+
 [application]
 
 config/name="Flogtus"
 config/version="0.0.1 beta"
 run/main_scene="uid://bn1m4wpx3mgob"
 config/use_custom_user_dir=true
-config/features=PackedStringArray("4.4")
+config/features=PackedStringArray("4.7")
 run/max_fps=60
 boot_splash/bg_color=Color(0.184314, 0.243137, 0.203922, 1)
 config/icon="uid://cb83vsev3piy2"
@@ -46,8 +50,7 @@ gdscript/warnings/confusable_local_usage=2
 
 window/size/viewport_width=180
 window/size/viewport_height=320
-window/size/window_width_override=720
-window/size/window_height_override=1280
+window/size/mode=3
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep_height"
 window/handheld/orientation=1

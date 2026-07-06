@@ -1,0 +1,104 @@
+[gd_scene format=3 uid="uid://dqyt2da6wxrui"]
+
+[ext_resource type="Texture2D" uid="uid://beovl7p3p131p" path="res://Textures/ui/land_point.png" id="1_3kwvq"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rt770"]
+
+[node name="Main" type="Node" unique_id=2139727092]
+
+[node name="Menu" type="CanvasLayer" parent="." unique_id=496469728]
+
+[node name="MainUI" type="Control" parent="Menu" unique_id=655677589]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Menu/MainUI" unique_id=908631939]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 48
+
+[node name="LayoutVBox" type="VBoxContainer" parent="Menu/MainUI/MarginContainer" unique_id=606721019]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="TopHalf" type="CenterContainer" parent="Menu/MainUI/MarginContainer/LayoutVBox" unique_id=1465170748]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="TitleLabel" type="Label" parent="Menu/MainUI/MarginContainer/LayoutVBox/TopHalf" unique_id=956488866]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "FLOGTUS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomHalf" type="CenterContainer" parent="Menu/MainUI/MarginContainer/LayoutVBox" unique_id=1192669063]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ButtonsVBox" type="VBoxContainer" parent="Menu/MainUI/MarginContainer/LayoutVBox/BottomHalf" unique_id=1437402466]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="PlayButton" type="Button" parent="Menu/MainUI/MarginContainer/LayoutVBox/BottomHalf/ButtonsVBox" unique_id=14229914]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_rt770")
+text = "Play"
+icon = ExtResource("1_3kwvq")
+
+[node name="LeaderboardButton" type="Button" parent="Menu/MainUI/MarginContainer/LayoutVBox/BottomHalf/ButtonsVBox" unique_id=1585594862]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_rt770")
+text = "Leaderboard"
+
+[node name="HowToPlayButton" type="Button" parent="Menu/MainUI/MarginContainer/LayoutVBox/BottomHalf/ButtonsVBox" unique_id=1688173482]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_rt770")
+text = "How to Play"
+
+[node name="SettingsButton" type="Button" parent="Menu/MainUI/MarginContainer/LayoutVBox/BottomHalf/ButtonsVBox" unique_id=1939456576]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_rt770")
+text = "Settings"
+
+[node name="ExitButton" type="Button" parent="Menu/MainUI/MarginContainer/LayoutVBox/BottomHalf/ButtonsVBox" unique_id=1545593362]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_rt770")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_rt770")
+text = "Exit"

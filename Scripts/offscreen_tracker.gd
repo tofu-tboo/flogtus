@@ -1,4 +1,4 @@
-class_name Tracker extends Sprite2D
+class_name OffscreenTracker extends Sprite2D
 
 var target: Node2D
 var padding: float = 0.0

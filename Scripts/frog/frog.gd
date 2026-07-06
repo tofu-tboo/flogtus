@@ -78,8 +78,8 @@ func _state(value: STATE) -> void:
 	state = value
 
 func _ready() -> void:
-	var tracker_scene: Tracker = load("res://objects/tracker.tscn").instantiate()
-	tracker_scene.assign_target(self, 6.0, "res://textures/ui/frog_tracker.png")
+	var tracker_scene: OffscreenTracker = load("res://Objects/offscreen_tracker.tscn").instantiate()
+	tracker_scene.assign_target(self, 6.0, "res://Textures/ui/frog_tracker.png")
 	
 	$ChargeTimer.wait_time = charge_full
 	LeapServer.connect_frog(self)

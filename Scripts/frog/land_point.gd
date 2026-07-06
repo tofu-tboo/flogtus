@@ -6,7 +6,7 @@ const init_scale: float = 0.6
 var is_real_jump: bool = false
 
 func _ready() -> void:
-	var tracker_scene: Tracker = load("res://objects/tracker.tscn").instantiate()
+	var tracker_scene: OffscreenTracker = load("res://Objects/offscreen_tracker.tscn").instantiate()
 	tracker_scene.assign_target(self, 2.0)
 	
 	self.scale = Vector2.ONE * init_scale
