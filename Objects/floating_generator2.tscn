@@ -2,9 +2,19 @@
 
 [ext_resource type="Script" uid="uid://c1khcbu3rws3g" path="res://Scripts/generator/tasks/guideliner.gd" id="1_ax7i0"]
 [ext_resource type="Script" uid="uid://bi26yyj4p4fy2" path="res://Scripts/generator/floating_generator2.gd" id="1_ds2aa"]
+[ext_resource type="Script" uid="uid://b0lvwfuexyf84" path="res://Scripts/generator/tasks/main_path_chain.gd" id="3_gdpb3"]
+[ext_resource type="Script" uid="uid://o6r7b04vf31i" path="res://Scripts/generator/tasks/pair_gap_filler.gd" id="4_8bowi"]
 
 [node name="FloatingGenerator" type="Node2D" unique_id=1769600508]
 script = ExtResource("1_ds2aa")
 
-[node name="Guideliner" type="Node2D" parent="." unique_id=2090215166]
+[node name="Guideliner" type="Node" parent="." unique_id=1801496983]
 script = ExtResource("1_ax7i0")
+
+[node name="MainPathChain" type="Node" parent="." unique_id=1928054779]
+script = ExtResource("3_gdpb3")
+metadata/_custom_type_script = "uid://cq2wodkka5qx8"
+
+[node name="PairGapFiller" type="Node" parent="." unique_id=1850836396]
+script = ExtResource("4_8bowi")
+metadata/_custom_type_script = "uid://cq2wodkka5qx8"

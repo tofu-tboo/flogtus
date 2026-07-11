@@ -5,5 +5,5 @@ func _ready() -> void:
 	set_process(false)
 	set_physics_process(false)
 
-func exe(_args: Variant) -> Variant:
+func exe(_prev: Variant = null, _ctx: Variant = null) -> Variant:
 	return

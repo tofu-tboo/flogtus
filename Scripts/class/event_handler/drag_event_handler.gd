@@ -19,7 +19,7 @@ func _init(owner: Node, event_range: float, callback_info: Dictionary) -> void:
 	range_squared = event_range ** 2
 
 func _proc(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+	if (event is InputEventMouseButton or event is InputEventScreenTouch) and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			start_pos = event.position
 			downed = true

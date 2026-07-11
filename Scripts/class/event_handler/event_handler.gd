@@ -17,7 +17,7 @@ func add_action(event_name: String, action: Callable) -> void:
 		connect(event_name, action)
 
 func remove_action(event_name: String, action: Callable) -> void:
-	if has_signal(event_name) and event_name in get_signal_connection_list(event_name):
+	if is_connected(event_name, action):
 		disconnect(event_name, action)
 
 func _proc(_event: InputEvent) -> void:

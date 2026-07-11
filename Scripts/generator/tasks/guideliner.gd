@@ -1,32 +1,39 @@
 extends GeneratorTask
 
-const SIM_GUIDE_UNIT = 30.0
-const JITTERING = SIM_GUIDE_UNIT / 2
-const MIN_DIR_PERSISTENCY = 3
-const MAX_DIR_PERSISTENCY = 5
-const DIR_WIDE = 60
-const MIN_DIR = deg_to_rad(-90 - DIR_WIDE)
-const RAD_DIR = deg_to_rad(DIR_WIDE)
-const RAD90 = deg_to_rad(-90)
-const MAX_DIR = deg_to_rad(-90 + DIR_WIDE)
+const SEG_STEP = 30.0
+const JITTERING = SEG_STEP / 2
+const MIN_SEG_UNITS = 3
+const MAX_SEG_UNITS = 5
+const SEG_STEER_ANGLE = 60
+const MIN_STEER = deg_to_rad(-90 - SEG_STEER_ANGLE)
+const STEER_RAD = deg_to_rad(SEG_STEER_ANGLE)
+const RAD_UP = deg_to_rad(-90)
+const MAX_STEER = deg_to_rad(-90 + SEG_STEER_ANGLE)
 
-func exe(_args: Variant) -> Variant:
-	var sim_path: PackedVector2Array = _create_simple_guide()
+var _rng: RandomNumberGenerator
+
+func _ready() -> void:
+    _rng = RandomNumberGenerator.new()
+	_rng.randomize()
+
+func exe(conti: Vector2 = Vector2.INF, _ctx: Variant = null) -> Variant:
+	var guideline: PackedVector2Array = _create_guideline(conti)
+	var jitterline: PackedVector2Array = _create_jittered_guide(guideline)
 	
-	return
+	return jitterline
 
-func _create_simple_guide(conti: Vector2 = Vector2.INF) -> PackedVector2Array:
+func _create_guideline(conti: Vector2 = Vector2.INF) -> PackedVector2Array:
 	var path: PackedVector2Array = [conti] if conti != Vector2.INF else [_get_y_floor_pt()]
 	var last_dir: Vector2 = Vector2.UP
 	
 	while path[-1].y > FloatingGenerator2.active_window_y:
-		var k: int = randi_range(MIN_DIR_PERSISTENCY, MAX_DIR_PERSISTENCY)
+		var k: int = _rng.randi_range(MIN_SEG_UNITS, MAX_SEG_UNITS)
 		var prev_angle: float = last_dir.angle()
-		var angle: float = randf_range(prev_angle - RAD_DIR if prev_angle >= RAD90 else MIN_DIR, prev_angle + RAD_DIR if prev_angle <= RAD90 else MAX_DIR)
+		var angle: float = _rng.randf_range(prev_angle - STEER_RAD if prev_angle >= RAD_UP else MIN_STEER, prev_angle + STEER_RAD if prev_angle <= RAD_UP else MAX_STEER)
 		var dir: Vector2 = Vector2.from_angle(angle)
 		
 		while k >= 1: # shrink
-			var new_end: Vector2 = path[-1] + dir * k * SIM_GUIDE_UNIT
+			var new_end: Vector2 = path[-1] + dir * k * SEG_STEP
 			if FloatingGenerator2.x_valid_test(new_end.x):
 				path.append(new_end)
 				last_dir = dir
@@ -35,11 +42,38 @@ func _create_simple_guide(conti: Vector2 = Vector2.INF) -> PackedVector2Array:
 			
 	return path
 
-func _create_jittered_guide(path: PackedVector2Array) -> PackedVector2Array:
-	assert(path.size() > 0)
+func _create_jittered_guide(guideline: PackedVector2Array) -> PackedVector2Array:
+	assert(guideline.size() > 0)
 	
-	return
+	var st: Vector2 = guideline[0]
+	var end: Vector2
+	var path: PackedVector2Array = [st]
+    
+    for l in guideline:
+        if path[0] == l:
+            continue
+	    end = l
+		
+		path.append_array(_build_jitter(st, end))
+		st = end
+    
+	return path
 
 func _get_y_floor_pt() -> Vector2:
-	return Vector2(randf_range(FloatingGenerator2.active_window_x, FloatingGenerator2.active_window_right), FloatingGenerator2.active_window_bottom) # align to bottom of window
+	return Vector2(_rng.randf_range(FloatingGenerator2.active_window_l, FloatingGenerator2.active_window_r), FloatingGenerator2.active_window_b) # align to bottom of window
 	
+	
+func _build_jitter(start: Vector2, end: Vector2) -> PackedVector2Array:
+	var pts: PackedVector2Array = []
+	var dist: float = start.distance_to(end)
+	var steps: int = max(1, int(dist / SEG_STEP))
+	var dir: Vector2 = (end - start).normalized()
+	var normal: Vector2 = Vector2(-dir.y, dir.x)
+
+	for i in range(1, steps): # except for 1st & last pt
+		var t: float = float(i) / float(steps)
+		var base: Vector2 = start + dir * dist * t
+		var jitter: float = _rng.randf_range(-JITTERING, JITTERING)
+		pts.append(base + normal * jitter)
+    pts.append(end)
+	return pts
