@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dqyt2da6wxrui"]
 
 [ext_resource type="Texture2D" uid="uid://beovl7p3p131p" path="res://Textures/ui/land_point.png" id="1_3kwvq"]
+[ext_resource type="PackedScene" uid="uid://3f6ppdmvkwlb" path="res://objects/floating_generator2.tscn" id="2_md8a2"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rt770"]
 
@@ -102,3 +103,5 @@ theme_override_styles/hover = SubResource("StyleBoxEmpty_rt770")
 theme_override_styles/disabled = SubResource("StyleBoxEmpty_rt770")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_rt770")
 text = "Exit"
+
+[node name="FloatingGenerator" parent="." unique_id=1850834951 instance=ExtResource("2_md8a2")]

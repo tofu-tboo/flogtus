@@ -1,6 +1,6 @@
 class_name LotusLeaf extends Lotus
 	
-enum SIZE { TINI = 10, SMALL = 15, MEDIUM = 20, BIG = 25, LARGE = 30 }
+enum SIZE { TINY = 10, SMALL = 15, MEDIUM = 20, BIG = 25, LARGE = 30 }
 
 func _ready() -> void:
 	super()
@@ -17,7 +17,7 @@ func assign_size(size: float) -> void:
 	$Shape.shape.radius = floor(size)
 	
 	match int(size):
-		SIZE.TINI:
+		SIZE.TINY:
 			$Sprite.texture = load("res://textures/platforms/floatings/lotus_leaf_tini.png")
 		SIZE.SMALL:
 			$Sprite.texture = load("res://textures/platforms/floatings/lotus_leaf_small.png")

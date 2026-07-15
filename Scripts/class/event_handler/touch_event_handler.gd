@@ -16,9 +16,13 @@ var downed: bool = false # 포인터 down 여부
 var last_click: int = 0
 var stable: bool = false # 포인터 제자리 여부
 
+var _owner: Node
+
 func _init(owner: Node, callback_info: Dictionary) -> void:
 	super(owner, callback_info)
-    owner.mouse_exited.connect(on_mouse_exited)
+	owner.mouse_exited.connect(on_mouse_exited)
+	
+	_owner = owner
 
 func _proc(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -45,7 +49,7 @@ func _check_hold() -> void:
 		elif Time.get_ticks_msec() - down_time >= 500:
 			hold.emit()
 			return
-		await owner.get_tree().create_timer(0.05).timeout
+		await _owner.get_tree().create_timer(0.05).timeout
 
 func _check_click(elapsed: int) -> void:
 	if downed:

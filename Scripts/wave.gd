@@ -1,9 +1,9 @@
 extends Node2D
 
-@onready var sprite_radius: float = $Sprite.texture.get_size().x / 2
+@onready var sprite_radius: float = $Sprite.texture.get_size().x / 2.0
 @onready var mat: ShaderMaterial = $Sprite.material
 const wave_speed: float = 50.0
-static var screen_diag: float = sqrt(Utility.world_x ** 2 + Utility.world_y ** 2)
+static var screen_diag: float = sqrt(Utility.world_x ** 2.0 + Utility.world_y ** 2.0)
 
 var win_size: Vector2i
 var r_px: float = 0.0

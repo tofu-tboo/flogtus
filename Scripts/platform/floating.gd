@@ -1,5 +1,8 @@
 class_name Floating extends Platform
 
+const MAX_R: float = 30.0
+const MIN_R: float = 10.0
+
 var no_slosh: bool = false
 
 enum { LOTUS_LEAF = 0, LOTUS_FLOWER }

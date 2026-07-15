@@ -1,37 +1,156 @@
-extends Node2D
+extends Generator
 class_name FloatingGenerator2
 
-const MARGIN: float = 20.0
-static var active_window_l: float = MARGIN
-static var active_window_w: float = Utility.world_size.x - 2 * MARGIN
-static var active_window_t: float = -Utility.world_size.y
-static var active_window_h: float = Utility.world_size.y - MARGIN
-static var active_window_b: float = active_window_y + active_window_h
-static var active_window_r: float = active_window_x + active_window_w
-static var active_window: Rect2 = Rect2(active_window_l, active_window_t, active_window_w, active_window_h)
+const MARGIN: float = 30.0
+const MAX_GAP: float = 60.0
+const MIN_GAP: float = 20.0
+
+static var active_window_l: float
+static var active_window_w: float
+static var active_window_t: float
+static var active_window_h: float
+static var active_window_b: float
+static var active_window_r: float
+static var active_window: Rect2
 static func pt_valid_test(pt: Vector2) -> bool:
 	return active_window.has_point(pt)
 static func x_valid_test(x: float) -> bool:
-	return active_window_l <= x and x <= active_window_right
+	return active_window_l <= x and x <= active_window_r
 
-var _lotus_leaves: Array[LotusLeaf] = [
-    func():
-	    
+var _lotus_leaf: PackedScene = load("res://objects/lotus_leaf.tscn")
+var _lotus_flower: PackedScene = load("res://objects/lotus_flower.tscn")
+var _floatings: Array[Callable] = [
+	func() -> Floating:
+		var inst: LotusLeaf = _lotus_leaf.instantiate()
+		inst.assign_size(LotusLeaf.SIZE.LARGE)
+		return inst,
+	func() -> Floating:
+		var inst: LotusLeaf = _lotus_leaf.instantiate()
+		inst.assign_size(LotusLeaf.SIZE.BIG)
+		return inst,
+	func() -> Floating:
+		var inst: LotusLeaf = _lotus_leaf.instantiate()
+		inst.assign_size(LotusLeaf.SIZE.MEDIUM)
+		return inst,
+	func() -> Floating:
+		var inst: LotusLeaf = _lotus_leaf.instantiate()
+		inst.assign_size(LotusLeaf.SIZE.SMALL)
+		return inst,
+	func() -> Floating:
+		var inst: LotusLeaf = _lotus_leaf.instantiate()
+		inst.assign_size(LotusLeaf.SIZE.TINY)
+		return inst,
+	func() -> Floating:
+		return _lotus_flower.instantiate()
+
 ]
-var _sampler: ProbSampler.Weight = ProbSampler.Weight()
+var _spawn_weights: PackedFloat32Array = [35, 30, 20, 10, 5, 5]
+var _sampler: ProbSampler.Weight = ProbSampler.Weight.new(_floatings, _spawn_weights)
+
+
+class _SerialGrid:
+	var _cell: Array = []
+	var _cell_sz: float
+	var _sz: Vector2i
+	
+	func _init(csz: float, x: int, y: int) -> void:
+		_cell_sz = csz
+		_sz = Vector2i(x, y)
+		_cell.resize(x * y)
+	
+	func insert(vec: Vector2, entry: Variant) -> void:
+		var idx: int = vec2idx(vec)
+		assert(_cell[idx] == null)
+		_cell[idx] = entry
+	func set_at(x: int, y: int, entry: Variant) -> void:
+		var idx: int = pos2idx(x, y)
+		assert(_cell[idx] == null)
+		_cell[idx] = entry
+
+	func del(vec: Vector2) -> void:
+		_cell[vec2idx(vec)] = null
+
+	func clear() -> void:
+		_cell.fill(null)
+
+	func get_v(vec: Vector2) -> Variant:
+		return _cell[vec2idx(vec)]
+	func get_at(x: int, y: int) -> Variant:
+		return _cell[pos2idx(x, y)]
+
+	func size() -> Vector2i:
+		return _sz
+
+	func pos2idx(x: int, y: int) -> int:
+		return clamp(x, 0, _sz.x - 1) + clamp(y, 0, _sz.y - 1) * _sz.x
+	func vec2idx(vec: Vector2) -> int:
+		return pos2idx(xpos(vec.x), ypos(vec.y))
+	func vec2pos(vec: Vector2) -> Vector2i:
+		return Vector2(xpos(vec.x), ypos(vec.y))
+
+	func xpos(x: float) -> int:
+		return clamp(floor(x / _cell_sz), 0, _sz.x - 1)
+	func ypos(y: float) -> int:
+		return clamp(floor(y / _cell_sz), 0, _sz.y - 1)
+
+var _grid: _SerialGrid
+
+
 
 func _ready() -> void:
+	active_window_l = MARGIN
+	active_window_w = Utility.world_size.x - 2.0 * MARGIN
+	active_window_t = -Utility.world_size.y
+	active_window_h = Utility.world_size.y - MARGIN
+	active_window_b = active_window_t + active_window_h
+	active_window_r = active_window_l + active_window_w
+	active_window = Rect2(active_window_l, active_window_t, active_window_w, active_window_h)
+
 	SingletonHook.sure_only_one_load(self)
+	
+	var cell_sz: float = (Floating.MIN_R * 2.0 + MIN_GAP) / 1.414
+	_grid = _SerialGrid.new(
+		cell_sz,
+		ceili(active_window_w / cell_sz),
+		ceili((active_window_h + MAX_GAP + Floating.MAX_R * 2.0) / cell_sz)
+	)
 	
 	generate()
 	
 func generate() -> void:
-	var prev_res: Variant = null
-	for ch in get_children():
-		if ch is not GeneratorTask:
-			continue
-		prev_res = ch.exe(prev_res, _sample_floating)
+	var p1_last: Floating = null
+	var path: PackedVector2Array
+	if p1_last != null:
+		path = $Guideliner.exe(p1_last.position)
+	else:
+		path = $Guideliner.exe()
+	print(path)
+	if p1_last != null:
+		$MainPathChain.exe(self, path, Disk.new(p1_last.position, p1_last.get_space_radius()))
+	else:
+		$MainPathChain.exe(self, path)
 
 func _sample_floating() -> Floating:
-    
+	var sample: Floating = _sampler.sample().call()
+	sample.hide()
+	return sample
 
+func _collision_bw(d1: Disk, d2: Disk) -> bool:
+	return Disk.gap(d1, d2) < MIN_GAP
+
+func _collision_around(d: Disk) -> bool:
+	var half_range: float = d.radius + MIN_GAP
+	
+	# consider circle search
+	for y in range(_grid.ypos(d.pos.y - half_range), _grid.ypos(d.pos.y + half_range) + 1):
+		for x in range(_grid.xpos(d.pos.x - half_range), _grid.xpos(d.pos.x + half_range) + 1):
+			var other: Disk = _grid.get_at(x, y)
+			if other != null and _collision_bw(other, d):
+				return true
+	return false
+
+func _place_floating(pos: Vector2, f: Floating) -> void:
+	_grid.insert(pos, Disk.new(pos, f.get_space_radius()))
+	get_tree().current_scene.add_child(f)
+	f.position = pos
+	f.show()
