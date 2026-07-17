@@ -23,36 +23,43 @@ func exe(conti: Vector2 = Vector2.INF) -> PackedVector2Array:
 	return jitterline
 
 func _create_guideline(conti: Vector2 = Vector2.INF) -> PackedVector2Array:
-	print("_create_guideline")
 	var path: PackedVector2Array = [conti] if conti != Vector2.INF else [_get_y_floor_pt()]
 	var last_dir: Vector2 = Vector2.UP
 	
-	while path[-1].y > FloatingGenerator2.active_window_t - 1e-9:
-		var k: int = _rng.randi_range(MIN_SEG_UNITS, MAX_SEG_UNITS)
-		var prev_angle: float = last_dir.angle()
-		var angle: float = _rng.randf_range(maxf(prev_angle - STEER_RAD, MIN_STEER), minf(prev_angle + STEER_RAD, MAX_STEER))
-		var dir: Vector2 = Vector2.from_angle(angle)
-		var new_end: Vector2 = path[-1] + dir * k * SEG_STEP
-		print("new angle sampled", new_end)
+	while path[-1].y > FloatingGenerator2.active_window_t - 1e-9:  
+		var k: int = _rng.randi_range(MIN_SEG_UNITS, MAX_SEG_UNITS)  
+		var prev_angle: float = last_dir.angle()  
+		var angle: float = _rng.randf_range(maxf(prev_angle - STEER_RAD, MIN_STEER), minf(prev_angle + STEER_RAD, MAX_STEER))  
+		var dir: Vector2 = Vector2.from_angle(angle)  
+		var new_end: Vector2 = path[-1] + dir * k * SEG_STEP  
+		print("new angle sampled", new_end)  
+		var min_angle: float = maxf(prev_angle - STEER_RAD, MIN_STEER)
+		var max_angle: float = minf(prev_angle + STEER_RAD, MAX_STEER)
+
 		while not FloatingGenerator2.x_valid_test(new_end.x):
-			print("x valid failed")
 			var wall_limit: float
+
 			if new_end.x <= FloatingGenerator2.active_window_l: # left wall
 				wall_limit = -acos(clampf((FloatingGenerator2.active_window_l - path[-1].x) / (k * SEG_STEP), -1.0, 1.0))
-				angle = _rng.randf_range(maxf(prev_angle - STEER_RAD, MIN_STEER), minf(minf(prev_angle + STEER_RAD, MAX_STEER), wall_limit))
+				min_angle = maxf(min_angle, wall_limit)
+
 			elif new_end.x >= FloatingGenerator2.active_window_r: # right wall
-				wall_limit = acos(clampf((FloatingGenerator2.active_window_r - path[-1].x) / (k * SEG_STEP), -1.0, 1.0))
-				angle = _rng.randf_range(maxf(maxf(prev_angle - STEER_RAD, MIN_STEER), wall_limit), minf(prev_angle + STEER_RAD, MAX_STEER))
+				wall_limit = -acos(clampf((FloatingGenerator2.active_window_r - path[-1].x) / (k * SEG_STEP), -1.0, 1.0))
+				max_angle = minf(max_angle, wall_limit)
+
+			assert(min_angle <= max_angle)
+
+			angle = _rng.randf_range(min_angle, max_angle)
+			prints("anglim", rad_to_deg(min_angle), rad_to_deg(max_angle))
 			dir = Vector2.from_angle(angle)
 			new_end = path[-1] + dir * k * SEG_STEP
-			prints("wl angle sampled", new_end)	
-		path.append(new_end)
-		last_dir = dir
-	print("_create_guideline")
+			prints("newnew sampled", new_end)
+		path.append(new_end)  
+		last_dir = dir  
+
 	return path
 
 func _create_jittered_guide(guideline: PackedVector2Array) -> PackedVector2Array:
-	print("_create_jittered_guide")
 	assert(guideline.size() > 0)
 	
 	var st: Vector2 = guideline[0]
@@ -66,7 +73,7 @@ func _create_jittered_guide(guideline: PackedVector2Array) -> PackedVector2Array
 		
 		path.append_array(_build_jitter(st, end))
 		st = end
-	print("_create_jittered_guide")
+
 	return path
 
 func _get_y_floor_pt() -> Vector2:
@@ -74,7 +81,6 @@ func _get_y_floor_pt() -> Vector2:
 	
 	
 func _build_jitter(start: Vector2, end: Vector2) -> PackedVector2Array:
-	print("_build_jitter")
 	var pts: PackedVector2Array = []
 	var dist: float = start.distance_to(end)
 	var steps: int = max(1, int(dist / SEG_STEP))
@@ -87,6 +93,5 @@ func _build_jitter(start: Vector2, end: Vector2) -> PackedVector2Array:
 		var jitter: float = _rng.randf_range(-JITTERING, JITTERING)
 		pts.append(base + normal * jitter)
 	pts.append(end)
-	print(pts)
-	print("_build_jitter")
+
 	return pts

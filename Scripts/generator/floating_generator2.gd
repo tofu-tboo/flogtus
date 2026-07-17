@@ -52,11 +52,13 @@ class _SerialGrid:
 	var _cell: Array = []
 	var _cell_sz: float
 	var _sz: Vector2i
+	var _offset: Vector2
 	
-	func _init(csz: float, x: int, y: int) -> void:
+	func _init(csz: float, x: int, y: int, ofs: Vector2) -> void:
 		_cell_sz = csz
 		_sz = Vector2i(x, y)
 		_cell.resize(x * y)
+		_offset = ofs
 	
 	func insert(vec: Vector2, entry: Variant) -> void:
 		var idx: int = vec2idx(vec)
@@ -89,9 +91,9 @@ class _SerialGrid:
 		return Vector2(xpos(vec.x), ypos(vec.y))
 
 	func xpos(x: float) -> int:
-		return clamp(floor(x / _cell_sz), 0, _sz.x - 1)
+		return clamp(floor((x - _offset.x) / _cell_sz), 0, _sz.x - 1)
 	func ypos(y: float) -> int:
-		return clamp(floor(y / _cell_sz), 0, _sz.y - 1)
+		return clamp(floor((y - _offset.y) / _cell_sz), 0, _sz.y - 1)
 
 var _grid: _SerialGrid
 
@@ -112,7 +114,8 @@ func _ready() -> void:
 	_grid = _SerialGrid.new(
 		cell_sz,
 		ceili(active_window_w / cell_sz),
-		ceili((active_window_h + MAX_GAP + Floating.MAX_R * 2.0) / cell_sz)
+		ceili((active_window_h + MAX_GAP + Floating.MAX_R * 2.0) / cell_sz),
+		Vector2(0, active_window_t)
 	)
 	
 	generate()
@@ -124,7 +127,6 @@ func generate() -> void:
 		path = $Guideliner.exe(p1_last.position)
 	else:
 		path = $Guideliner.exe()
-	print(path)
 	if p1_last != null:
 		$MainPathChain.exe(self, path, Disk.new(p1_last.position, p1_last.get_space_radius()))
 	else:
