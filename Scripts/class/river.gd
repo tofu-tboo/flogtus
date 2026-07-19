@@ -3,7 +3,7 @@ class_name River extends Node
 const min_flow_speed: float = 12.0
 const max_flow_speed: float = 20.0
 
-static var flow_speed: float = min_flow_speed
+static var flow_speed: float = min_flow_speed * 10
 
 static func init_game() -> void:
 	flow_speed = min_flow_speed

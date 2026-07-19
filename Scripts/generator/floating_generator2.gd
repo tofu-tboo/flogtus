@@ -4,6 +4,7 @@ class_name FloatingGenerator2
 const MARGIN: float = 30.0
 const MAX_GAP: float = 60.0
 const MIN_GAP: float = 20.0
+const BOT_EXTRA: float = MAX_GAP + Floating.MAX_R * 2.0
 
 static var active_window_l: float
 static var active_window_w: float
@@ -16,6 +17,10 @@ static func pt_valid_test(pt: Vector2) -> bool:
 	return active_window.has_point(pt)
 static func x_valid_test(x: float) -> bool:
 	return active_window_l <= x and x <= active_window_r
+static func y_high_enough(y: float) -> bool:
+	return y - 1e-9 < active_window_t + BOT_EXTRA
+
+var stop: bool = false
 
 var _lotus_leaf: PackedScene = load("res://objects/lotus_leaf.tscn")
 var _lotus_flower: PackedScene = load("res://objects/lotus_flower.tscn")
@@ -64,7 +69,7 @@ class _SerialGrid:
 		var idx: int = vec2idx(vec)
 		assert(_cell[idx] == null)
 		_cell[idx] = entry
-	func set_at(x: int, y: int, entry: Variant) -> void:
+	func insert_at(x: int, y: int, entry: Variant) -> void:
 		var idx: int = pos2idx(x, y)
 		assert(_cell[idx] == null)
 		_cell[idx] = entry
@@ -95,9 +100,22 @@ class _SerialGrid:
 	func ypos(y: float) -> int:
 		return clamp(floor((y - _offset.y) / _cell_sz), 0, _sz.y - 1)
 
+	func rangey() -> Array[int]:
+		return range(0, _sz.y)
+	func rangex() -> Array[int]:
+		return range(0, _sz.x)
+	func rrangey() -> Array[int]:
+		return range(_sz.y - 1, -1, -1)
+	func rrangex() -> Array[int]:
+		return range(_sz.x - 1, -1, -1)
+
+
 var _grid: _SerialGrid
 
-
+# continuity
+var _y_highs: Array[Floating] = []
+var _y_highest: Floating = null
+var _last_dir: Vector2 = Vector2.UP
 
 func _ready() -> void:
 	active_window_l = MARGIN
@@ -114,23 +132,57 @@ func _ready() -> void:
 	_grid = _SerialGrid.new(
 		cell_sz,
 		ceili(active_window_w / cell_sz),
-		ceili((active_window_h + MAX_GAP + Floating.MAX_R * 2.0) / cell_sz),
+		ceili((active_window_h + BOT_EXTRA) / cell_sz),
 		Vector2(0, active_window_t)
 	)
 	
-	generate()
+	generate(true)
 	
-func generate() -> void:
+func generate(init: bool = false) -> void:
 	var p1_last: Floating = null
-	var path: PackedVector2Array
+	var res1: Guideliner._ReturnContinuity = Guideliner._ReturnContinuity.new()
+	var main_path_disks: Array[Disk]
+	if stop:
+		return
+	if not init:
+		p1_last = _y_highest
+		for plat: Platform in _y_highs:
+			if y_high_enough(plat.position.y):
+				_grid.insert(plat.position, Dock.make_from(plat))
+	
+	_y_highs = []
+	_y_highest = null
+	var param1: Guideliner._ParamContinuity = Guideliner._ParamContinuity.new()
+	param1.dir = _last_dir
 	if p1_last != null:
-		path = $Guideliner.exe(p1_last.position)
-	else:
-		path = $Guideliner.exe()
+		param1.origin = p1_last.position
+	res1 = $Guideliner.exe(param1)
+	_last_dir = res1.dir
+	
 	if p1_last != null:
-		$MainPathChain.exe(self, path, Disk.new(p1_last.position, p1_last.get_space_radius()))
+		main_path_disks = $MainPathChain.exe(self, res1.path, Disk.new(p1_last.position, p1_last.get_space_radius()))
 	else:
-		$MainPathChain.exe(self, path)
+		main_path_disks = $MainPathChain.exe(self, res1.path)
+
+	$PairGapFiller.exe(self, main_path_disks)
+	
+	var y_extra_pos: int = _grid.ypos(active_window_t + BOT_EXTRA)
+	for y in range(0, y_extra_pos + 1):
+		for x in _grid.rangex():
+			var dock: Dock = _grid.get_at(x, y)
+			if dock == null:
+				continue
+			elif _y_highest == null:
+				_y_highest = dock.platform
+			
+			if y < 2 and dock.disk.pos.y < _y_highest.position.y:
+				_y_highest = dock.platform as Floating
+			_y_highs.append(dock.platform as Floating)
+	
+	$TrackerPatcher.exe(self, _y_highest)
+	
+	_grid.clear()
+
 
 func _sample_floating() -> Floating:
 	var sample: Floating = _sampler.sample().call()
@@ -141,18 +193,18 @@ func _collision_bw(d1: Disk, d2: Disk) -> bool:
 	return Disk.gap(d1, d2) < MIN_GAP
 
 func _collision_around(d: Disk) -> bool:
-	var half_range: float = d.radius + MIN_GAP
+	var half_range: float = d.radius + MIN_GAP + Floating.MAX_R
 	
 	# consider circle search
 	for y in range(_grid.ypos(d.pos.y - half_range), _grid.ypos(d.pos.y + half_range) + 1):
 		for x in range(_grid.xpos(d.pos.x - half_range), _grid.xpos(d.pos.x + half_range) + 1):
-			var other: Disk = _grid.get_at(x, y)
-			if other != null and _collision_bw(other, d):
+			var other: Dock = _grid.get_at(x, y)
+			if other != null and _collision_bw(other.disk, d):
 				return true
 	return false
 
 func _place_floating(pos: Vector2, f: Floating) -> void:
-	_grid.insert(pos, Disk.new(pos, f.get_space_radius()))
+	f.global_position = pos
 	get_tree().current_scene.add_child(f)
-	f.position = pos
+	_grid.insert(pos, Dock.make_from(f))
 	f.show()

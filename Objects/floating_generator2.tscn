@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://b0lvwfuexyf84" path="res://Scripts/generator/tasks/main_path_chain.gd" id="3_gdpb3"]
 [ext_resource type="Script" uid="uid://o6r7b04vf31i" path="res://Scripts/generator/tasks/pair_gap_filler.gd" id="4_8bowi"]
 [ext_resource type="Texture2D" uid="uid://cb83vsev3piy2" path="res://flogtus_icon.png" id="5_kjv8v"]
+[ext_resource type="Script" uid="uid://j7u1x8mfwdly" path="res://Scripts/generator/tasks/tracker_patcher.gd" id="6_gvm2s"]
 
 [node name="FloatingGenerator" type="Node" unique_id=1850834951]
 script = ExtResource("1_ds2aa")
@@ -25,4 +26,8 @@ position = Vector2(90, -160)
 limit_smoothed = true
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1372866649]
+visible = false
 texture = ExtResource("5_kjv8v")
+
+[node name="TrackerPatcher" type="Node" parent="." unique_id=1025372973]
+script = ExtResource("6_gvm2s")

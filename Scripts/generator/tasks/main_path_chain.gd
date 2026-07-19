@@ -4,6 +4,35 @@ const DIST_STEP: float = 5.0
 
 var _rng: RandomNumberGenerator
 
+class LC_Root:
+	var p1: Vector2 = Vector2.INF
+	var p2: Vector2 = Vector2.INF
+	var cnt: int = 0
+
+	func _init(a: Vector2 = Vector2.INF, b: Vector2 = Vector2.INF) -> void:
+		assign(a, b)
+
+	func clear() -> void:
+		p1 = Vector2.INF
+		p2 = Vector2.INF
+		cnt = 0
+
+	func assign(a: Vector2, b: Vector2 = Vector2.INF) -> int:
+		p1 = a
+		p2 = b
+		cnt = int(a != Vector2.INF) + int(b != Vector2.INF)
+		return cnt
+
+	func add_root(v: Vector2) -> int:
+		if p1 == Vector2.INF:
+			p1 = v
+			cnt += 1
+		elif p2 == Vector2.INF:
+			p2 = v
+			cnt += 1
+
+		return cnt
+
 class SearchPath:
 	var segs: PackedVector2Array
 	var skip: int
@@ -13,8 +42,7 @@ class SearchPath:
 		skip = s
 		
 	func skip_as(value: int) -> void:
-		if skip < segs.size() - 1:
-			skip += value
+		skip = mini(skip + value, segs.size() - 1)
 	
 	func begin() -> int:
 		return skip
@@ -24,8 +52,9 @@ func _ready() -> void:
 	_rng.randomize()
 	
 	
-func exe(ctx: FloatingGenerator2, path: PackedVector2Array, conti: Disk = Disk.new(Vector2.INF, 0.0)) -> void:
+func exe(ctx: FloatingGenerator2, path: PackedVector2Array, conti: Disk = Disk.new()) -> Array[Disk]:
 	assert(path is PackedVector2Array)
+	var main_path_disks: Array[Disk] = []
 	var search_path: SearchPath = SearchPath.new(path)
 	
 	if conti.radius <= 1e-9:
@@ -35,27 +64,31 @@ func exe(ctx: FloatingGenerator2, path: PackedVector2Array, conti: Disk = Disk.n
 		
 		ctx._place_floating(path[0], init_floating)
 		
-	var last_disk: Disk = conti
-	while last_disk.pos.y - last_disk.radius - FloatingGenerator2.MAX_GAP > FloatingGenerator2.active_window_t:
+	var test_disk: Disk = conti
+	
+	main_path_disks.append(test_disk)
+	while test_disk.pos.y - test_disk.radius - FloatingGenerator2.MAX_GAP > FloatingGenerator2.active_window_t - 1e-9:
 
 		var floating: Floating = ctx._sample_floating()
 		var next_r: float = floating.get_space_radius()
 
 		var next_pos: Vector2 = _find_next_pos(
 			search_path,
-			last_disk,
+			test_disk,
 			next_r,
 			ctx._collision_around
 		)
 
 		if next_pos == Vector2.INF:
 			break
-
-		var next_disk: Disk = Disk.new(next_pos, next_r)
-
+			
 		ctx._place_floating(next_pos, floating)
+		floating.modulate = Color(0.5, 0, 0)
+		
+		test_disk = Disk.new(next_pos, next_r)
+		main_path_disks.append(test_disk)
 
-		last_disk = next_disk
+	return main_path_disks
 
 func _find_next_pos(
 	path: SearchPath,
@@ -64,15 +97,17 @@ func _find_next_pos(
 	is_collided: Callable
 ) -> Vector2:
 
-	var dist: float = last.radius + next_r + FloatingGenerator2.MIN_GAP
-	var max_dist: float = last.radius + next_r + FloatingGenerator2.MAX_GAP
+	var dist: float = last.radius + next_r + _rng.randf_range(FloatingGenerator2.MIN_GAP, FloatingGenerator2.MAX_GAP)
+	var max_dist: float = last.radius + next_r + FloatingGenerator2.MAX_GAP + 1e-9
+	var test_disk: Disk = Disk.new()
+	var MAX_SEARCH_GAP: float = Floating.MAX_R + FloatingGenerator2.MAX_GAP
 
 	while dist <= max_dist:
-
 		var best: Vector2 = Vector2.INF
 		var best_sim: float = -INF
 
-		var search_radius2: float = (last.radius + Floating.MAX_R + FloatingGenerator2.MAX_GAP) ** 2
+		var search_radius: float = last.radius + MAX_SEARCH_GAP
+		var search_radius2: float = search_radius * search_radius
 
 		for i in range(path.begin(), path.segs.size() - 1):
 			var st: Vector2 = path.segs[i]
@@ -87,21 +122,26 @@ func _find_next_pos(
 
 			var dir: Vector2 = (ed - st).normalized()
 
-			var hits: PackedVector2Array = _lc_intersection(st, ed, last.pos, dist)
+			var hits: LC_Root = _lc_intersection(st, ed, last.pos, dist)
 
-			for p in hits:
-
-				if p.y >= last.pos.y:
-					continue
-
-				if is_collided.call(Disk.new(p, next_r)):
-					continue
-
-				var sim: float = (p - last.pos).dot(dir)
+			var p1: Vector2 = hits.p1
+			var p2: Vector2 = hits.p2
+			test_disk.pos = p1
+			test_disk.radius = next_r
+			if not is_collided.call(test_disk) and hits.p1.y < last.pos.y:
+				var sim: float = (p1 - last.pos).dot(dir)
 
 				if sim > best_sim:
 					best_sim = sim
-					best = p
+					best = p1
+
+			test_disk.pos = p2
+			if not is_collided.call(test_disk) and hits.p2.y < last.pos.y:
+				var sim: float = (p2 - last.pos).dot(dir)
+
+				if sim > best_sim:
+					best_sim = sim
+					best = p2
 
 		if best != Vector2.INF:
 			return best
@@ -110,22 +150,28 @@ func _find_next_pos(
 
 	return Vector2.INF
 
-func _lc_intersection(st: Vector2, end: Vector2, o: Vector2, r: float) -> PackedVector2Array:
+func _lc_intersection(st: Vector2, end: Vector2, o: Vector2, r: float) -> LC_Root:
+	var root: LC_Root = LC_Root.new()
 	var dx: float = end.x - st.x
 	var dy: float = end.y - st.y
 	var a: float = dx*dx + dy*dy
 	
 	if a < 1e-9:
-		return []
+		return root
 		
 	var b: float = 2 * (dx * (st.x - o.x) + dy * (st.y - o.y))
 	var c: float = (st.x - o.x) ** 2 + (st.y - o.y) ** 2 - r * r
 	var det: float = b*b - 4 * a * c
 	
 	if det < 0:
-		return []
+		return root
 	var s: float = sqrt(det)
-	var res: PackedVector2Array = []
-	for t: float in [(-b - s) / (2 * a), (-b + s) / (2 * a)]:
-		if 0 <= t and t <= 1: res.append(Vector2(st.x + t * dx, st.y + t * dy))
-	return res
+	
+	var t1: float = (-b - s) / (2 * a)
+	var t2: float = (-b + s) / (2 * a)
+	if 0 <= t1 and t1 <= 1:
+		root.add_root(Vector2(st.x + t1 * dx, st.y + t1 * dy))
+	if 0 <= t2 and t2 <= 1:
+		root.add_root(Vector2(st.x + t2 * dx, st.y + t2 * dy))
+		
+	return root
