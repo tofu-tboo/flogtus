@@ -1,12 +1,17 @@
 ## ADDED Requirements
 ### Requirement: Preserve cross-session obstacles
-The generator SHALL retain previous and newly generated platforms whose centers are within the checkpoint-relative continuity band, including all platforms capable of colliding with next-session candidates under the configured radius and gap limits.
+The generator SHALL retain current phase1 and phase2 platforms whose centers are no more than BOT_EXTRA below the main-path checkpoint, and SHALL reinsert the previous result for collision checks during the next generation.
 #### Scenario: Previous filler lies below the old window cutoff
 - **WHEN** a prior filler remains within the continuity band below the next origin
 - **THEN** it remains in the collision grid and prevents overlapping placement
-#### Scenario: Older platform remains relevant
-- **WHEN** a retained platform is still in the next checkpoint band after another session
-- **THEN** it is carried forward without duplicate entries
+#### Scenario: Previous-only platform is not collected again
+- **WHEN** a previous highs platform does not occur in either current phase result
+- **THEN** it does not contribute to the new highs or highest
+### Requirement: Reuse the fixed grid
+The generator SHALL initialize the grid once and keep its window-relative offset across generation sessions.
+#### Scenario: Origin moves between sessions
+- **WHEN** platform coordinates move and generation runs again
+- **THEN** the same grid is cleared and reused, and platforms map to rows from their current coordinates
 ### Requirement: Collect from phase results
 The generator SHALL use the last main-path disk as the collection checkpoint, stop reverse main-path traversal beyond the band, and skip individual out-of-band phase2 results without ending traversal.
 #### Scenario: Unsorted phase2 output

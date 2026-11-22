@@ -70,33 +70,33 @@ func _initialize() -> void:
 	ctx = FloatingGenerator2.new()
 	root.add_child(ctx)
 	ctx._grid = FloatingGenerator2._SerialGrid.new(10.0, 50, 100, Vector2(0, -300))
-	var far: Floating = platform_at(201, 50)
-	var boundary: Floating = platform_at(200)
+	var far: Floating = platform_at(121, 50)
+	var boundary: Floating = platform_at(120)
 	var checkpoint: Floating = platform_at(0)
-	var older: Floating = platform_at(150)
+	var older: Floating = platform_at(110)
 	ctx._y_highs = [older, checkpoint]
 	var high: Floating = platform_at(-20, 200)
-	var filler_boundary: Floating = platform_at(200, 200)
-	var filler_far: Floating = platform_at(201, 300)
-	var filler_inside: Floating = platform_at(170, 400)
+	var filler_boundary: Floating = platform_at(120, 200)
+	var filler_far: Floating = platform_at(121, 300)
+	var filler_inside: Floating = platform_at(100, 400)
 	var main_path_disks: Array[Disk] = [Dock.make_from(far).disk, Dock.make_from(boundary).disk, Dock.make_from(checkpoint).disk]
 	var pair_gap_floatings: Array[Floating] = [high, filler_boundary, filler_far, filler_inside]
 	ctx._collect_y_highs(main_path_disks, pair_gap_floatings)
 	assert(ctx._y_highest == high)
-	assert(ctx._y_highs.size() == 6)
+	assert(ctx._y_highs.size() == 5)
 	assert(ctx._y_highs.has(boundary) and ctx._y_highs.has(filler_boundary))
-	assert(ctx._y_highs.has(older) and ctx._y_highs.has(filler_inside))
+	assert(not ctx._y_highs.has(older) and ctx._y_highs.has(filler_inside))
 	assert(not ctx._y_highs.has(far) and not ctx._y_highs.has(filler_far))
 	# Reinsert retained obstacles exactly as generate() does.
 	ctx._grid.clear()
 	for plat: Floating in ctx._y_highs:
 		ctx._grid.insert(plat.position, Dock.make_from(plat))
-	assert(ctx._collision_around(Disk.new(Vector2(100, 120), 30)))
-	# An older platform must survive a second generation's result collection.
+	assert(ctx._collision_around(Disk.new(Vector2(400, 70), 30)))
+	# Only current phase results contribute to the new continuity state.
 	var next: Floating = platform_at(-10, 300)
 	main_path_disks = [Dock.make_from(next).disk]
 	ctx._collect_y_highs(main_path_disks, [])
-	assert(ctx._y_highs.has(older) and ctx._y_highest == high)
+	assert(ctx._y_highs == [next] and ctx._y_highest == next)
 	# A new far-above checkpoint prunes obsolete obstacles.
 	var above: Floating = platform_at(-250, 100)
 	main_path_disks = [Dock.make_from(above).disk]
@@ -129,7 +129,7 @@ func _initialize() -> void:
 	var result: Array[Floating] = filler.exe(ctx, main_path_disks)
 	assert(result.size() == 1)
 	assert(ctx._grid.get_v(result[0].position).platform == result[0])
-	# Exercise generate() itself, including initial defaults and polling overshoot.
+	# Exercise initial/follow-up generation and fixed grid reuse.
 	var guide: Guide = Guide.new()
 	guide.name = "Guideliner"
 	ctx.add_child(guide)
@@ -145,15 +145,17 @@ func _initialize() -> void:
 	FloatingGenerator2.active_window_t = -300
 	FloatingGenerator2.active_window_b = 0
 	FloatingGenerator2.active_window_w = 500
+	ctx._grid.clear()
+	var grid = ctx._grid
 	ctx.generate(true)
 	assert(ctx._y_highest.position.y == -40)
 	for plat: Floating in ctx._y_highs:
-		plat.position.y += 400
+		plat.position.y += 80
 	ctx.generate()
-	assert(ctx._y_highest.position.y == 320)
-	assert(ctx._y_highs.size() == 3)
+	assert(ctx._y_highest.position.y == 0)
+	assert(ctx._y_highs.size() == 2)
 	assert(tracker.target == ctx._y_highest)
-	assert(ctx._grid.ypos(400) < ctx._grid.ypos(500))
+	assert(ctx._grid == grid)
 	ctx.free()
 	print("CONTINUITY_TEST_PASSED")
 	quit()

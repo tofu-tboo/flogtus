@@ -5,8 +5,6 @@ const MARGIN: float = 30.0
 const MAX_GAP: float = 60.0
 const MIN_GAP: float = 20.0
 const BOT_EXTRA: float = MAX_GAP + Floating.MAX_R * 2.0
-# Filler reach below the origin plus collision reach of two maximum-size disks.
-const CONTINUITY_EXTRA: float = BOT_EXTRA + Floating.MAX_R * 2.0 + MIN_GAP
 
 static var active_window_l: float
 static var active_window_w: float
@@ -20,7 +18,7 @@ static func pt_valid_test(pt: Vector2) -> bool:
 static func x_valid_test(x: float) -> bool:
 	return active_window_l <= x and x <= active_window_r
 static func y_high_enough(y: float, origin_y: float) -> bool:
-	return y - 1e-9 < origin_y + CONTINUITY_EXTRA
+	return y - 1e-9 < origin_y + BOT_EXTRA
 
 var stop: bool = false
 
@@ -130,6 +128,14 @@ func _ready() -> void:
 
 	SingletonHook.sure_only_one_load(self)
 	
+	var cell_sz: float = (Floating.MIN_R * 2.0 + MIN_GAP) / 1.414
+	_grid = _SerialGrid.new(
+		cell_sz,
+		ceili(active_window_w / cell_sz),
+		ceili((active_window_h + BOT_EXTRA) / cell_sz),
+		Vector2(0, active_window_t)
+	)
+
 	generate(true)
 	
 func generate(init: bool = false) -> void:
@@ -139,20 +145,8 @@ func generate(init: bool = false) -> void:
 		return
 	if not init:
 		p1_last = _y_highest
-	else:
-		_y_highs = []
-	var cell_sz: float = (Floating.MIN_R * 2.0 + MIN_GAP) / 1.414
-	var y_bottom: float = maxf(active_window_b, p1_last.position.y) if p1_last != null else active_window_b
-	for plat: Floating in _y_highs:
-		y_bottom = maxf(y_bottom, plat.position.y)
-	_grid = _SerialGrid.new(
-		cell_sz,
-		ceili(active_window_w / cell_sz),
-		ceili((y_bottom - active_window_t + CONTINUITY_EXTRA) / cell_sz) + 1,
-		Vector2(0, active_window_t)
-	)
-	for plat: Floating in _y_highs:
-		_grid.insert(plat.position, Dock.make_from(plat))
+		for plat: Floating in _y_highs:
+			_grid.insert(plat.position, Dock.make_from(plat))
 
 	var origin: Vector2 = Vector2.INF
 	if p1_last != null:
@@ -174,7 +168,6 @@ func generate(init: bool = false) -> void:
 
 
 func _collect_y_highs(main_path_disks: Array[Disk], pair_gap_floatings: Array[Floating]) -> void:
-	var previous_y_highs: Array[Floating] = _y_highs
 	_y_highs = []
 	var origin_y: float = main_path_disks.back().pos.y
 	_y_highest = _grid.get_v(main_path_disks.back().pos).platform as Floating
@@ -192,12 +185,6 @@ func _collect_y_highs(main_path_disks: Array[Disk], pair_gap_floatings: Array[Fl
 		if plat.position.y < _y_highest.position.y:
 			_y_highest = plat
 
-	for plat: Floating in previous_y_highs:
-		if not y_high_enough(plat.position.y, origin_y) or _y_highs.has(plat):
-			continue
-		_y_highs.append(plat)
-		if plat.position.y < _y_highest.position.y:
-			_y_highest = plat
 
 
 func _sample_floating() -> Floating:
