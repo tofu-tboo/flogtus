@@ -48,6 +48,7 @@ class SearchPath:
 		return skip
 
 func _ready() -> void:
+	super._ready()
 	_rng = RandomNumberGenerator.new()
 	_rng.randomize()
 	

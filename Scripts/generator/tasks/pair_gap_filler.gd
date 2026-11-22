@@ -67,10 +67,12 @@ class DistAdjData:
 		changed = true
 
 func _ready() -> void:
+	super._ready()
 	_rng = RandomNumberGenerator.new()
 	_rng.randomize()
 
-func exe(ctx: FloatingGenerator2, main_path_disks: Array[Disk]) -> void:
+func exe(ctx: FloatingGenerator2, main_path_disks: Array[Disk]) -> Array[Floating]:
+	var pair_gap_floatings: Array[Floating] = []
 	var att: int = 0
 	var fail: int = 0
 	
@@ -106,7 +108,7 @@ func exe(ctx: FloatingGenerator2, main_path_disks: Array[Disk]) -> void:
 				prints("invalid pt", cands.p1, cands.p2, "BIGBIGBIGBIG" if r >= 25.0 else "")
 				continue
 			
-			var neigh: NeighData = _check_neighbors(target, r, ctx._grid)
+			var neigh: NeighData = _check_neighbors(target, r, ctx)
 			var res: DistAdjData = _adjust_dist(neigh, a.radius, b.radius, r, d1, d2)
 			d1 = res.d1
 			d2 = res.d2
@@ -119,6 +121,7 @@ func exe(ctx: FloatingGenerator2, main_path_disks: Array[Disk]) -> void:
 				prints("coll")
 				continue
 			ctx._place_floating(target, new_one)
+			pair_gap_floatings.append(new_one)
 			new_one.modulate = Color(0.3, 0.15 * i,0)
 			
 			placed = true
@@ -126,26 +129,25 @@ func exe(ctx: FloatingGenerator2, main_path_disks: Array[Disk]) -> void:
 		if not placed:
 			fail += 1
 	prints("ratio", fail, "/", att)
+	return pair_gap_floatings
 
-func _check_neighbors(vpos: Vector2, r: float, grid: FloatingGenerator2._SerialGrid) -> NeighData:
+func _check_neighbors(vpos: Vector2, r: float, ctx: FloatingGenerator2) -> NeighData:
 	var sr: float = Floating.MAX_R + r + FloatingGenerator2.MAX_GAP
 	var dat: NeighData = NeighData.new()
-	
-	for y in range(grid.ypos(vpos.y - sr), grid.ypos(vpos.y + sr) + 1):
-		for x in range(grid.xpos(vpos.x - sr), grid.xpos(vpos.x + sr) + 1):
-			var other: Dock = grid.get_at(x, y)
-			if other == null or other.disk.pos == vpos:
-				continue
-			var ddx: float = vpos.x - other.disk.pos.x
-			var ddy: float = vpos.y - other.disk.pos.y
-			var d_i: float = sqrt(ddx*ddx + ddy*ddy)
-			var gap: float = d_i - other.disk.radius - r
-			
-			dat.set_min(gap)
-			if other.disk.pos.y < vpos.y:
-				dat.append_a(gap)
-			else:
-				dat.append_b(gap)
+
+	for other: Disk in ctx.get_nearby_disks(vpos, sr):
+		if other.pos == vpos:
+			continue
+		var ddx: float = vpos.x - other.pos.x
+		var ddy: float = vpos.y - other.pos.y
+		var d_i: float = sqrt(ddx*ddx + ddy*ddy)
+		var gap: float = d_i - other.radius - r
+
+		dat.set_min(gap)
+		if other.pos.y < vpos.y:
+			dat.append_a(gap)
+		else:
+			dat.append_b(gap)
 	return dat
 
 func _adjust_dist(neigh_dat: NeighData, r1: float, r2: float, r3: float, d1: float, d2: float, step: float = DIST_STEP) -> DistAdjData:

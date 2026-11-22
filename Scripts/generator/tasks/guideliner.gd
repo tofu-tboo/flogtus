@@ -13,33 +13,22 @@ const MAX_STEER = deg_to_rad(-90 + SEG_STEER_ANGLE)
 
 var _rng: RandomNumberGenerator
 
-class _ReturnContinuity:
-	var dir: Vector2 = Vector2.UP
-	var path: PackedVector2Array
-
-class _ParamContinuity:
-	var origin: Vector2 = Vector2.INF
-	var dir: Vector2 = Vector2.UP
+var end_dir: Vector2 = Vector2.UP
 
 func _ready() -> void:
+	super._ready()
 	_rng = RandomNumberGenerator.new()
 	_rng.randomize()
 
-func exe(conti: _ParamContinuity) -> _ReturnContinuity:
-	var res: _ReturnContinuity = _ReturnContinuity.new()
-	var guideline: PackedVector2Array = _create_guideline(conti)
-	var jitterline: PackedVector2Array = _create_jittered_guide(guideline)
-	
-	res.dir = guideline[-1] - guideline[-2]
-	res.path = jitterline
-	return res
+func exe(origin: Vector2 = Vector2.INF, last_dir: Vector2 = Vector2.UP) -> PackedVector2Array:
+	var guideline: PackedVector2Array = _create_guideline(origin, last_dir)
+	end_dir = guideline[-1] - guideline[-2]
+	return _create_jittered_guide(guideline)
 
-func _create_guideline(conti: _ParamContinuity) -> PackedVector2Array:
-	var path: PackedVector2Array = [conti.origin] if conti.origin != Vector2.INF else [_get_y_floor_pt()]
+func _create_guideline(origin: Vector2, last_dir: Vector2) -> PackedVector2Array:
+	var path: PackedVector2Array = [origin] if origin != Vector2.INF else [_get_y_floor_pt()]
 	var last: Vector2 = path[-1]
-	var last_dir: Vector2 = conti.dir
-	last_dir = Vector2.UP
-	
+
 	while last.y > FloatingGenerator2.active_window_t - 1e-9:  
 		var l: float = _rng.randi_range(MIN_SEG_UNITS, MAX_SEG_UNITS) * SEG_STEP
 		var prev_angle: float = last_dir.angle()  
