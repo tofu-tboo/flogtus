@@ -120,14 +120,14 @@ func _on_version_support_request_completed(result, response_code, headers, body)
 			version_support = json.get_data() as Dictionary
 			return
 	printerr("ERR_001: Couldn't get version supported dynamic for AdMob, the latest supported version listed may be outdated. \n" \
-	+ "Read more about on: res://addons/admob/docs/errors/ERR_001.md")
+	+ "Read more about on: res://addons/admob/docs/errors/err_001.md")
 
 func _on_download_request_completed(result, response_code, headers, body):
 	if response_code == 200:
 		print("Download completed, you can check the downloaded file at: " + current_download_path)
 	else:
 		printerr("ERR_002: It is not possible to download the Android/iOS plugin. \n" \
-			+ "Read more about on: res://addons/admob/docs/errors/ERR_002.md")
+			+ "Read more about on: res://addons/admob/docs/errors/err_002.md")
 	
 	timer.stop()
 

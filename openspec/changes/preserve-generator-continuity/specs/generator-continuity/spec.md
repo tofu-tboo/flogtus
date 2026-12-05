@@ -17,9 +17,9 @@ The generator SHALL use the last main-path disk as the collection checkpoint, st
 #### Scenario: Unsorted phase2 output
 - **WHEN** an out-of-band filler precedes an in-band filler
 - **THEN** the in-band filler is still retained
-#### Scenario: Highest platform belongs to phase2
+#### Scenario: Higher phase2 platform remains a collision constraint
 - **WHEN** a retained filler is above the main-path endpoint
-- **THEN** it becomes _y_highest and the tracker target
+- **THEN** it remains in _y_highs, while the final phase1 platform remains _y_highest, the tracker target, and the next origin
 ### Requirement: Return placed filler platforms
 PairGapFiller SHALL return only successfully placed platforms in placement order, including an empty array when none are placed.
 #### Scenario: No filler succeeds

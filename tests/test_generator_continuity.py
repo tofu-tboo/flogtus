@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class GeneratorContinuityTest(unittest.TestCase):
     def test_cross_session_obstacles(self):
-        source = (ROOT / 'Scripts/generator/floating_generator2.gd').read_text()
+        source = (ROOT / 'scripts/generator/floating_generator2.gd').read_text()
         self.assertIn('func _collect_y_highs(', source, 'Missing continuity collection')
         constants = source[source.index('const MARGIN:'):source.index('var stop:')]
         grid = source[source.index('class _SerialGrid:'):source.index('var _grid:')]
@@ -24,23 +24,23 @@ const MAX_R: float = 30.0
 func get_space_radius() -> float:
 	return 10.0
 ''')
-            (path / 'disk.gd').write_text((ROOT / 'Scripts/class/disk.gd').read_text())
-            (path / 'dock.gd').write_text((ROOT / 'Scripts/class/dock.gd').read_text().replace('Platform', 'Floating'))
-            (path / 'generator_task.gd').write_text((ROOT / 'Scripts/generator/generator_task.gd').read_text())
+            (path / 'disk.gd').write_text((ROOT / 'scripts/class/disk.gd').read_text())
+            (path / 'dock.gd').write_text((ROOT / 'scripts/class/dock.gd').read_text().replace('Platform', 'Floating'))
+            (path / 'generator_task.gd').write_text((ROOT / 'scripts/generator/generator_task.gd').read_text())
             (path / 'generator.gd').write_text('class_name FloatingGenerator2 extends Node\n' + constants + grid + '''
 var _grid: _SerialGrid
 var _y_highs: Array[Floating] = []
 var _y_highest: Floating
 var _last_dir: Vector2 = Vector2.UP
 var stop: bool = false
+var _spawn_order: int = 0
+var last_sample: Floating
 func _sample_floating() -> Floating:
-	return Floating.new()
-func _place_floating(pos: Vector2, f: Floating) -> void:
-	f.position = pos
-	add_child(f)
-	_grid.insert(pos, Dock.make_from(f))
-''' + collect + collision)
-            (path / 'pair_gap_filler.gd').write_text((ROOT / 'Scripts/generator/tasks/pair_gap_filler.gd').read_text())
+	last_sample = Floating.new()
+	return last_sample
+''' + collect + collision + source[source.index('func _place_floating('):])
+            (path / 'main_path_chain.gd').write_text((ROOT / 'scripts/generator/tasks/main_path_chain.gd').read_text())
+            (path / 'pair_gap_filler.gd').write_text((ROOT / 'scripts/generator/tasks/pair_gap_filler.gd').read_text())
             (path / 'test.gd').write_text('''extends SceneTree
 class Guide extends Node:
 	var end_dir: Vector2 = Vector2.UP
@@ -59,6 +59,17 @@ class Tracker extends Node:
 	var target: Floating
 	func exe(_ctx: FloatingGenerator2, highest: Floating) -> void:
 		target = highest
+class RetryChain extends "res://main_path_chain.gd":
+	var draws: Array[int] = []
+	var calls: int = 0
+	func _find_next_pos(path: SearchPath, _last: Disk, _radius: float, is_collided: Callable) -> Vector2:
+		assert(path.skip == 0)
+		path.skip = 1
+		draws.append(_rng.randi())
+		calls += 1
+		if is_collided.call(Disk.new(Vector2(115, -160), 10)):
+			return Vector2.INF
+		return Vector2(100, -400)
 var ctx: FloatingGenerator2
 func platform_at(y: float, x: float = 100.0) -> Floating:
 	var f: Floating = Floating.new()
@@ -67,8 +78,11 @@ func platform_at(y: float, x: float = 100.0) -> Floating:
 	ctx._grid.insert(f.position, Dock.make_from(f))
 	return f
 func _initialize() -> void:
+	call_deferred("_run")
+func _run() -> void:
 	ctx = FloatingGenerator2.new()
 	root.add_child(ctx)
+	current_scene = ctx
 	ctx._grid = FloatingGenerator2._SerialGrid.new(10.0, 50, 100, Vector2(0, -300))
 	var far: Floating = platform_at(121, 50)
 	var boundary: Floating = platform_at(120)
@@ -82,7 +96,7 @@ func _initialize() -> void:
 	var main_path_disks: Array[Disk] = [Dock.make_from(far).disk, Dock.make_from(boundary).disk, Dock.make_from(checkpoint).disk]
 	var pair_gap_floatings: Array[Floating] = [high, filler_boundary, filler_far, filler_inside]
 	ctx._collect_y_highs(main_path_disks, pair_gap_floatings)
-	assert(ctx._y_highest == high)
+	assert(ctx._y_highest == checkpoint and ctx._y_highs.has(high))
 	assert(ctx._y_highs.size() == 5)
 	assert(ctx._y_highs.has(boundary) and ctx._y_highs.has(filler_boundary))
 	assert(not ctx._y_highs.has(older) and ctx._y_highs.has(filler_inside))
@@ -129,6 +143,12 @@ func _initialize() -> void:
 	var result: Array[Floating] = filler.exe(ctx, main_path_disks)
 	assert(result.size() == 1)
 	assert(ctx._grid.get_v(result[0].position).platform == result[0])
+	# Failed placement must release the instantiated, unparented platform.
+	FloatingGenerator2.active_window = Rect2()
+	result = filler.exe(ctx, main_path_disks)
+	assert(result.is_empty())
+	assert(ctx.last_sample.get_parent() == null)
+	assert(ctx.last_sample.is_queued_for_deletion())
 	# Exercise initial/follow-up generation and fixed grid reuse.
 	var guide: Guide = Guide.new()
 	guide.name = "Guideliner"
@@ -156,6 +176,32 @@ func _initialize() -> void:
 	assert(ctx._y_highs.size() == 2)
 	assert(tracker.target == ctx._y_highest)
 	assert(ctx._grid == grid)
+	# Actual MainPathChain retry loop removes newest blockers, preserves RNG and skip.
+	ctx._grid.clear()
+	var start: Floating = Floating.new()
+	ctx._place_floating(Vector2(60, 0), start)
+	var older_blocker: Floating = Floating.new()
+	ctx._place_floating(Vector2(100, -160), older_blocker)
+	var recent_blocker: Floating = Floating.new()
+	ctx._place_floating(Vector2(130, -160), recent_blocker)
+	assert(recent_blocker.get_meta(&"spawn_order") > older_blocker.get_meta(&"spawn_order"))
+	var before_reinsert: int = ctx._spawn_order
+	ctx._y_highs = [older_blocker, recent_blocker]
+	var chain: RetryChain = RetryChain.new()
+	chain._rng = RandomNumberGenerator.new()
+	chain._rng.seed = 42
+	var blocked: Array[Floating] = [start, recent_blocker, older_blocker]
+	assert(chain._latest_blocker(blocked, start.global_position, older_blocker.global_position) == recent_blocker)
+	var retry_path: PackedVector2Array = [Vector2(60, 0), Vector2(100, -450)]
+	var retry_result: Array[Disk] = chain.exe(ctx, retry_path, Dock.make_from(start).disk)
+	assert(chain.calls == 3 and retry_result.size() == 2)
+	assert(chain.draws[0] == chain.draws[1] and chain.draws[1] == chain.draws[2])
+	assert(older_blocker.is_queued_for_deletion() and recent_blocker.is_queued_for_deletion())
+	assert(not start.is_queued_for_deletion())
+	assert(ctx._y_highs.is_empty())
+	assert(ctx.get_collision_floatings(Disk.new(Vector2(115, -160), 10)).is_empty())
+	assert(ctx._spawn_order == before_reinsert + 1)
+	chain.free()
 	ctx.free()
 	print("CONTINUITY_TEST_PASSED")
 	quit()

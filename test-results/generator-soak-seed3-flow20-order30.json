@@ -1,0 +1,19 @@
+{
+  "checks": 70,
+  "disconnected": [],
+  "edge_max_gap": 60.0,
+  "first_disconnection": {},
+  "flow_speed": 20.0,
+  "minimum_gap": 20.2229461669922,
+  "reached_limit": true,
+  "required_min_gap": 20.0,
+  "sampler_seed": 3,
+  "simulated_seconds": 64.6999999999976,
+  "spacing_violations": [],
+  "spawn_count": 33,
+  "spawn_order": 32,
+  "upward_only_unreachable": [],
+  "exit_code": 0,
+  "wall_seconds": 46.33911281300061,
+  "runtime_or_leak_errors": []
+}

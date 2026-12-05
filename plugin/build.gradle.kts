@@ -23,7 +23,7 @@ android {
         manifestPlaceholders["godotPluginName"] = pluginName
         manifestPlaceholders["godotPluginPackageName"] = pluginPackageName
         buildConfigField("String", "GODOT_PLUGIN_NAME", "\"${pluginName}\"")
-        setProperty("archivesBaseName", pluginName)
+        setProperty("archivesBaseName", pluginName.lowercase())
     }
 
     compileOptions {
@@ -47,19 +47,19 @@ dependencies {
 val copyDebugAARToDemoAddons by tasks.registering(Copy::class) {
     description = "Copies the generated debug AAR binary to the plugin's addons directory"
     from("build/outputs/aar")
-    include("$pluginName-debug.aar")
-    into("demo/addons/$pluginName/bin/debug")
+    include("${pluginName.lowercase()}-debug.aar")
+    into("demo/addons/${pluginName.lowercase()}/bin/debug")
 }
 
 val copyReleaseAARToDemoAddons by tasks.registering(Copy::class) {
     description = "Copies the generated release AAR binary to the plugin's addons directory"
     from("build/outputs/aar")
-    include("$pluginName-release.aar")
-    into("demo/addons/$pluginName/bin/release")
+    include("${pluginName.lowercase()}-release.aar")
+    into("demo/addons/${pluginName.lowercase()}/bin/release")
 }
 
 val cleanDemoAddons by tasks.registering(Delete::class) {
-    delete("demo/addons/$pluginName")
+    delete("demo/addons/${pluginName.lowercase()}")
 }
 
 val copyAddonsToDemo by tasks.registering(Copy::class) {
@@ -70,7 +70,7 @@ val copyAddonsToDemo by tasks.registering(Copy::class) {
     finalizedBy(copyReleaseAARToDemoAddons)
 
     from("export_scripts_template")
-    into("demo/addons/$pluginName")
+    into("demo/addons/${pluginName.lowercase()}")
 }
 
 tasks.named("assemble").configure {

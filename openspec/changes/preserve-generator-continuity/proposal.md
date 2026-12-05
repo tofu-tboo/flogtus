@@ -7,7 +7,7 @@ Window-top filtering omits previous phase2 disks which can overlap the next sess
 - Reuse the fixed grid and use BOT_EXTRA for current-result collection; previous highs serve only as next-generation collision obstacles.
 ## Capabilities
 ### New Capabilities
-- `generator-continuity`: Preserve nearby obstacles and select the highest platform between generation sessions.
+- `generator-continuity`: Preserve nearby obstacles and use the final phase1 platform as the next-generation origin and tracker target.
 ### Modified Capabilities
 None.
 ## Impact
