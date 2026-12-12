@@ -1,6 +1,6 @@
 ## ADDED Requirements
 ### Requirement: Lotus panel presentation
-Main2 title and the global settings modal SHALL use lotus_panel.png with fixed 16px nine-slice corners. Title text and modal controls SHALL fit the base 180x320 viewport.
+Main2 title SHALL use the intact rounded_panel_light.png with dark text; the global settings modal SHALL use lotus_panel.png. Both SHALL use fixed 16px nine-slice corners. Title text and modal controls SHALL fit the base 180x320 viewport.
 #### Scenario: Open main2 settings
 - **WHEN** the settings button is activated
 - **THEN** the global lotus-framed modal appears above the still-present menu at canvas layer 100 and below the curtain at 1000
