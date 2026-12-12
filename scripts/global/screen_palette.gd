@@ -1,0 +1,51 @@
+extends Node
+
+const THEME_NAMES: PackedStringArray = ["Forest", "Reverse"]
+
+var _base_dark: Color
+var _base_light: Color
+
+@export var dark_color: Color = Color(0.184314, 0.243137, 0.203922):
+	set(value):
+		if not _can_change() or not _valid_color(value):
+			return
+		dark_color = value
+		_sync_colors()
+@export var light_color: Color = Color(1.0, 0.992157, 0.976471):
+	set(value):
+		if not _can_change() or not _valid_color(value):
+			return
+		light_color = value
+		_sync_colors()
+
+@onready var _material: ShaderMaterial = $CanvasLayer/PaletteRect.material
+
+func _ready() -> void:
+	_base_dark = dark_color
+	_base_light = light_color
+	set_theme(GameSettings.theme)
+	_sync_colors()
+
+func set_theme(index: int) -> bool:
+	if index < 0 or index >= THEME_NAMES.size():
+		return false
+	return set_colors(_base_dark if index == 0 else _base_light, _base_light if index == 0 else _base_dark)
+
+func set_colors(dark: Color, light: Color) -> bool:
+	if not _can_change() or not _valid_color(dark) or not _valid_color(light):
+		return false
+	dark_color = dark
+	light_color = light
+	return true
+
+func _can_change() -> bool:
+	return not is_node_ready() or Curtain.is_clear()
+
+func _valid_color(value: Color) -> bool:
+	return is_finite(value.r) and is_finite(value.g) and is_finite(value.b) and value.a == 1.0
+
+func _sync_colors() -> void:
+	if not is_node_ready():
+		return
+	_material.set_shader_parameter(&"dark_color", dark_color)
+	_material.set_shader_parameter(&"light_color", light_color)

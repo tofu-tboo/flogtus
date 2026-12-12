@@ -121,9 +121,10 @@ var _last_dir: Vector2 = Vector2.UP
 func _ready() -> void:
 	active_window_l = MARGIN
 	active_window_w = Utility.world_size.x - 2.0 * MARGIN
-	active_window_t = -Utility.world_size.y
 	active_window_h = Utility.world_size.y - MARGIN
-	active_window_b = active_window_t + active_window_h
+	# Keep the largest rotated sprite fully above the viewport at birth.
+	active_window_b = -Floating.MAX_R * 2.0
+	active_window_t = active_window_b - active_window_h
 	active_window_r = active_window_l + active_window_w
 	active_window = Rect2(active_window_l, active_window_t, active_window_w, active_window_h)
 
@@ -137,7 +138,6 @@ func _ready() -> void:
 		Vector2(0, active_window_t)
 	)
 
-	# TODO: Remove this test-only automatic generation call.
 	generate.call_deferred(true)
 	
 func generate(init: bool = false) -> void:

@@ -31,6 +31,11 @@ Data="*res://scripts/global/data.gd"
 LeapServer="*res://scripts/global/leap_server.gd"
 Counter="*res://scripts/global/counter.gd"
 GodotPlayGameServices="*res://addons/godotplaygameservices/scripts/autoloads/godot_play_game_services.gd"
+VisualEffects="*res://scripts/global/visual_effects.gd"
+GameSettings="*res://scripts/global/game_settings.gd"
+Curtain="*res://objects/curtain.tscn"
+ScreenPalette="*res://objects/screen_palette.tscn"
+SettingsModal="*res://objects/settings_modal.tscn"
 
 [debug]
 
@@ -112,3 +117,10 @@ textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.290196, 0.356863, 0.278431, 1)
+
+[shader_globals]
+
+effects_enabled={
+"type": "bool",
+"value": true
+}

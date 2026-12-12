@@ -57,8 +57,6 @@ func exe(ctx: FloatingGenerator2, path: PackedVector2Array, conti: Disk = Disk.n
 	assert(path is PackedVector2Array)
 	var main_path_disks: Array[Disk] = []
 	var search_path: SearchPath = SearchPath.new(path)
-	var init_f: bool = true # DEBUG
-	var tip_f: Floating # DEBUG
 	
 	if conti.radius <= 1e-9:
 		var init_floating: Floating = ctx._sample_floating()
@@ -107,17 +105,9 @@ func exe(ctx: FloatingGenerator2, path: PackedVector2Array, conti: Disk = Disk.n
 			break
 			
 		ctx._place_floating(next_pos, floating)
-		floating.modulate = Color(0.5, 0, 0)
-
-		tip_f = floating
-		if init_f:
-			tip_f.modulate = Color(0, 0.8, 0.8)
-			init_f = false
 		
 		test_disk = Disk.new(next_pos, next_r)
 		main_path_disks.append(test_disk)
-	if is_instance_valid(tip_f) and not tip_f.is_queued_for_deletion():
-		tip_f.modulate = Color(0, 0, 0.8)
 
 	return main_path_disks
 

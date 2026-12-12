@@ -1,4 +1,4 @@
-[gd_scene load_steps=44 format=3 uid="uid://j0ic2piyq7ay"]
+[gd_scene load_steps=45 format=3 uid="uid://j0ic2piyq7ay"]
 
 [ext_resource type="Script" uid="uid://b6v7bg41x50l0" path="res://scripts/frog/frog.gd" id="1_vwpa2"]
 [ext_resource type="Texture2D" uid="uid://btblagbovi5om" path="res://textures/frog/frog_drown.png" id="2_ixa5d"]
@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" uid="uid://cx2ucp8pslvce" path="res://textures/frog/frog_sleep.png" id="8_gf1tt"]
 [ext_resource type="PackedScene" uid="uid://cauj2ey8oqrbl" path="res://objects/wave.tscn" id="9_mp1wj"]
 [ext_resource type="Texture2D" uid="uid://2ebrbmby0v2w" path="res://textures/frog/zzz.png" id="11_dsk4o"]
+[ext_resource type="Script" path="res://scripts/frog/touch_control.gd" id="12_touch"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1s8br"]
 atlas = ExtResource("2_ixa5d")
@@ -352,6 +353,7 @@ position = Vector2(90, 160)
 shape = SubResource("RectangleShape2D_kuh1s")
 action = "Jump"
 visibility_mode = 1
+script = ExtResource("12_touch")
 
 [node name="ChargeTimer" type="Timer" parent="."]
 unique_name_in_owner = true

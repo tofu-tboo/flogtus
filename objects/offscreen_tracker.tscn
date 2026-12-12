@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://jnuimkf5jjmy" path="res://scripts/offscreen_tracker.gd" id="2_h1p10"]
 
 [node name="OffscreenTracker" type="Sprite2D"]
+visible = false
 top_level = true
 z_index = 20
 texture = ExtResource("1_gg4sa")

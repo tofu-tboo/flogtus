@@ -122,7 +122,6 @@ func exe(ctx: FloatingGenerator2, main_path_disks: Array[Disk]) -> Array[Floatin
 				continue
 			ctx._place_floating(target, new_one)
 			pair_gap_floatings.append(new_one)
-			new_one.modulate = Color(0.3, 0.15 * i,0)
 			
 			placed = true
 			break

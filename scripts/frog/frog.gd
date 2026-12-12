@@ -11,6 +11,7 @@ const over_air_coef: float = 0.4 # 채공시간 계수
 var platform: Platform = null
 
 var is_ready: bool = false
+@export var enter_from_offscreen: bool = false
 
 static var instance: Frog = null # singleton
 
@@ -41,13 +42,13 @@ func _state(value: STATE) -> void:
 			'''점프 애니메이션 설정'''
 			if state != STATE.LANDED and state != STATE.WALKED and not is_ready:
 				return
-			var charged: float = charge_full - $ChargeTimer.time_left
+			var charged: float = charge_full - %ChargeTimer.time_left
+			GameSettings.vibrate()
 			var pos_tween: Tween = create_tween()
-			var szup_tween: Tween = create_tween()
 			var tween_time: float = charged * over_air_coef
 			
 			# 이동
-			pos_tween.parallel().tween_property(self, ^"global_position", $LandPoint.global_position, tween_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			pos_tween.parallel().tween_property(self, ^"global_position", %LandPoint.global_position, tween_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			pos_tween.tween_callback(step)
 			#szup_tween.tween_property(self, ^"scale", Vector2.ONE * 2, tween_time / 2).set_trans(Tween.TRANS_CIRC)
 			#szup_tween.tween_callback(
@@ -65,7 +66,7 @@ func _state(value: STATE) -> void:
 				return
 			self.reparent(get_tree().current_scene)
 			
-			$LandPoint.hide()
+			%LandPoint.hide()
 			$Sprite.animate("drown")
 			
 			game_over()
@@ -81,7 +82,7 @@ func _ready() -> void:
 	var tracker_scene: OffscreenTracker = load("res://objects/offscreen_tracker.tscn").instantiate()
 	tracker_scene.assign_target(self, 6.0, "res://textures/ui/frog_tracker.png")
 	
-	$ChargeTimer.wait_time = charge_full
+	%ChargeTimer.wait_time = charge_full
 	LeapServer.connect_frog(self)
 	set_process(false)
 	
@@ -92,6 +93,14 @@ func _ready() -> void:
 	else:
 		instance = self
 	
+	if enter_from_offscreen:
+		state = STATE.JUMPED
+		monitoring = false
+		set_process_input(false)
+		%LandPoint.is_real_jump = true
+		$Sprite.animate("jump")
+		return
+
 	await get_tree().physics_frame
 	step()
 	_state(STATE.SLEPT)
@@ -101,8 +110,8 @@ func _input(_event: InputEvent) -> void:
 		return
 	elif Input.is_action_just_pressed(&"Jump"):
 		'''점프 타이머 & 착지 지점 설정'''
-		$ChargeTimer.start()
-		$LandPoint.show()
+		%ChargeTimer.start()
+		%LandPoint.show()
 		
 		is_ready = true
 		
@@ -112,7 +121,7 @@ func _input(_event: InputEvent) -> void:
 	elif Input.is_action_just_released(&"Jump"):
 		is_ready = false
 		
-		$LandPoint.hide()
+		%LandPoint.hide()
 		
 		_state(STATE.JUMPED)
 		
@@ -153,5 +162,11 @@ func game_over() -> void:
 	$Wave.splash()
 	#Data.frog_die()
 
+func finish_entry() -> void:
+	%LandPoint.is_real_jump = true
+	step()
+	make_controllable()
+
 func make_controllable() -> void:
+	set_process_input(true)
 	$CanvasLayer/TouchControl.show()

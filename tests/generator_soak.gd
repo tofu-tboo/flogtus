@@ -32,10 +32,11 @@ func start() -> void:
 	seed(42)
 	var river = load("res://scripts/class/river.gd")
 	river.flow_speed = FLOW_SPEED
-	scene = load("res://scenes/main2.tscn").instantiate()
+	scene = Node.new()
 	root.add_child(scene)
 	current_scene = scene
-	generator = scene.find_child("PairGapFiller", true, false).get_parent()
+	generator = load("res://objects/floating_generator2.tscn").instantiate()
+	scene.add_child(generator)
 	generator._sampler._rng.seed = SAMPLER_SEED
 	scene.child_entered_tree.connect(record_placement)
 	generator.get_node("Guideliner")._rng.seed = 101

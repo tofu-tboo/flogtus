@@ -1,0 +1,139 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/global/settings_modal.gd" id="1_script"]
+[ext_resource type="StyleBoxTexture" path="res://objects/lotus_panel_style.tres" id="2_panel"]
+[ext_resource type="FontFile" path="res://fonts/press_start_2p.ttf" id="3_font"]
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_slider"]
+color = Color(1, 0.992157, 0.976471, 1)
+thickness = 1
+
+[sub_resource type="Theme" id="Theme_modal"]
+default_font = ExtResource("3_font")
+default_font_size = 8
+Label/colors/font_color = Color(1, 0.992157, 0.976471, 1)
+Button/colors/font_color = Color(1, 0.992157, 0.976471, 1)
+Button/colors/font_hover_color = Color(1, 0.992157, 0.976471, 1)
+Button/colors/font_pressed_color = Color(1, 0.992157, 0.976471, 1)
+HSlider/styles/slider = SubResource("StyleBoxLine_slider")
+
+[node name="SettingsModal" type="Node"]
+process_mode = 3
+script = ExtResource("1_script")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+layer = 100
+
+[node name="Overlay" type="Control" parent="CanvasLayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_modal")
+
+[node name="Backdrop" type="ColorRect" parent="CanvasLayer/Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.184314, 0.243137, 0.203922, 0.75)
+
+[node name="Center" type="CenterContainer" parent="CanvasLayer/Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+
+[node name="Panel" type="PanelContainer" parent="CanvasLayer/Overlay/Center"]
+custom_minimum_size = Vector2(164, 264)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("2_panel")
+
+[node name="Margin" type="MarginContainer" parent="CanvasLayer/Overlay/Center/Panel"]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="CanvasLayer/Overlay/Center/Panel/Margin"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="Controls" type="VBoxContainer" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="EffectLabel" type="Label" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls"]
+layout_mode = 2
+text = "Effects volume"
+
+[node name="EffectVolume" type="HSlider" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="MusicLabel" type="Label" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls"]
+layout_mode = 2
+text = "Music volume"
+
+[node name="MusicVolume" type="HSlider" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="Vibration" type="CheckButton" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+text = "Vibration"
+
+[node name="Theme" type="Button" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+text = "Theme: Forest >"
+
+[node name="Effects" type="CheckButton" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+text = "Visual FX"
+
+[node name="License" type="Button" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+text = "Font license"
+
+[node name="LicenseText" type="RichTextLabel" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content"]
+visible = false
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+fit_content = true
+scroll_active = false
+
+[node name="Status" type="Label" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content"]
+visible = false
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Close" type="Button" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+text = "Close"
