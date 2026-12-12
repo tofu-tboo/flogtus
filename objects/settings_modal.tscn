@@ -125,8 +125,9 @@ text = "Font license"
 visible = false
 custom_minimum_size = Vector2(0, 160)
 layout_mode = 2
-fit_content = true
-scroll_active = false
+theme_override_constants/line_separation = 4
+fit_content = false
+scroll_active = true
 
 [node name="Status" type="Label" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content"]
 visible = false

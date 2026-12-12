@@ -1,12 +1,26 @@
 extends SceneTree
 
 var failures: int = 0
+class InputProbe extends Node:
+	var events: int = 0
+	func _input(_event: InputEvent) -> void:
+		events += 1
+
 func check(ok: bool, message: String) -> void:
 	if not ok:
 		failures += 1
 		push_error(message)
 func _initialize() -> void:
+	if "--startup-theme-check" in OS.get_cmdline_user_args():
+		check_startup.call_deferred()
+		return
 	run.call_deferred()
+
+func check_startup() -> void:
+	check(root.get_node("GameSettings").theme == 1, "Saved theme is loaded before startup reveal")
+	check(root.get_node("ScreenPalette").dark_color.r > 0.9, "Saved theme colors apply before startup reveal")
+	check(not root.get_node("Curtain").is_clear(), "Theme is restored while startup curtain still covers")
+	quit(1 if failures else 0)
 func run() -> void:
 	var modal: Node = root.get_node_or_null("SettingsModal")
 	var settings: Node = root.get_node_or_null("GameSettings")
@@ -22,6 +36,14 @@ func run() -> void:
 	check(not modal.is_open(), "Modal starts hidden")
 	check(modal.open(), "Open succeeds when curtain clear")
 	check(paused, "Modal pauses underlying game")
+	var input_probe: InputProbe = InputProbe.new()
+	root.add_child(input_probe)
+	var key: InputEventKey = InputEventKey.new()
+	key.keycode = KEY_A
+	key.pressed = true
+	root.push_input(key, true)
+	check(input_probe.events == 0, "Underlying game input is blocked while modal is open")
+	check(not quit_on_go_back, "Device Back does not automatically quit while modal is open")
 	check(modal.open(), "Repeated open is idempotent")
 	var effects_slider: HSlider = modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls/EffectVolume")
 	var music_slider: HSlider = modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls/MusicVolume")
@@ -45,6 +67,9 @@ func run() -> void:
 	check(node.scale.is_equal_approx(Vector2(2, 3)), "Disabled slosh does not animate")
 	effects.enabled = true
 	effects.slosh(node)
+	await create_timer(2.1).timeout
+	check(effects._active.is_empty() and node.scale.is_equal_approx(Vector2(2, 3)), "Natural completion restores scale and removes effect tracking")
+	effects.slosh(node)
 	effects.slosh(node)
 	check(effects._active.size() == 1, "Replacement does not accumulate effects")
 	node.queue_free()
@@ -56,10 +81,18 @@ func run() -> void:
 	check(root.get_node("ScreenPalette").dark_color.r > 0.9, "Reverse theme is applied")
 	modal.show_license()
 	check(modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/LicenseText").text.contains("SIL OPEN FONT LICENSE"), "License accessible in modal")
-	modal.back()
+	modal.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	root.go_back_requested.emit()
+	await process_frame
+	await process_frame
 	check(modal.is_open(), "License Back returns to settings")
+	check(not modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/LicenseText").visible, "Device Back exits license view first")
 	check(modal.close(), "Close saves preferences")
 	check(not paused, "Close restores unpaused state")
+	check(quit_on_go_back, "Close restores automatic device Back policy")
+	var child_output: Array = []
+	var result: int = OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--script", "tests/settings_modal.gd", "--", "--startup-theme-check"], child_output, true)
+	check(result == 0, "New process restores saved theme at startup: " + str(child_output))
 	settings.set_effect_volume(1.0)
 	settings.load_preferences()
 	check(is_equal_approx(settings.effect_volume, 0.25) and not settings.vibration_enabled and not settings.effects_enabled and settings.theme == 1, "Preferences reload correctly")
@@ -82,6 +115,27 @@ func run() -> void:
 	bad.save("user://settings.cfg")
 	settings.load_preferences()
 	check(settings.effect_volume == 1.0 and settings.music_volume == 1.0 and settings.theme == 0 and settings.vibration_enabled, "Malformed settings safely use defaults")
+	modal.open()
+	modal.show_license()
+	modal.close()
+	modal.open()
+	check(modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Title").text == "Settings", "Reopening resets the license title")
+	var close_button: Button = modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Close")
+	for pressed: bool in [true, false]:
+		var click: InputEventMouseButton = InputEventMouseButton.new()
+		click.position = close_button.get_global_rect().get_center()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = pressed
+		root.push_input(click, true)
+	check(not modal.is_open() and not paused, "Native close button receives input while underlying game is paused")
+	modal.open()
+	modal.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check(not quit_on_go_back, "Device Back keeps quitting disabled until window dispatch completes")
+	root.go_back_requested.emit()
+	await process_frame
+	await process_frame
+	check(not modal.is_open() and quit_on_go_back, "Deferred device Back closes modal and restores policy without quitting")
+	input_probe.queue_free()
 	if had_file:
 		var file: FileAccess = FileAccess.open("user://settings.cfg", FileAccess.WRITE)
 		file.store_buffer(original)

@@ -4,6 +4,7 @@ const THEME_NAMES: PackedStringArray = ["Forest", "Reverse"]
 
 var _base_dark: Color
 var _base_light: Color
+var _initializing: bool = true
 
 @export var dark_color: Color = Color(0.184314, 0.243137, 0.203922):
 	set(value):
@@ -24,6 +25,7 @@ func _ready() -> void:
 	_base_dark = dark_color
 	_base_light = light_color
 	set_theme(GameSettings.theme)
+	_initializing = false
 	_sync_colors()
 
 func set_theme(index: int) -> bool:
@@ -39,7 +41,7 @@ func set_colors(dark: Color, light: Color) -> bool:
 	return true
 
 func _can_change() -> bool:
-	return not is_node_ready() or Curtain.is_clear()
+	return _initializing or Curtain.is_clear()
 
 func _valid_color(value: Color) -> bool:
 	return is_finite(value.r) and is_finite(value.g) and is_finite(value.b) and value.a == 1.0

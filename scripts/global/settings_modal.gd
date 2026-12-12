@@ -4,7 +4,6 @@ const FONT_LICENSE: Resource = preload("res://fonts/press_start_2p_license.tres"
 
 @onready var _overlay: Control = $CanvasLayer/Overlay
 @onready var _panel: PanelContainer = $CanvasLayer/Overlay/Center/Panel
-@onready var _content: VBoxContainer = $CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content
 @onready var _controls: VBoxContainer = $CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls
 @onready var _effect_volume: HSlider = $CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls/EffectVolume
 @onready var _music_volume: HSlider = $CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls/MusicVolume
@@ -16,6 +15,7 @@ const FONT_LICENSE: Resource = preload("res://fonts/press_start_2p_license.tres"
 @onready var _status: Label = $CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Status
 
 var _was_paused: bool = false
+var _quit_on_back: bool = true
 
 func _ready() -> void:
 	_effect_volume.value_changed.connect(GameSettings.set_effect_volume)
@@ -44,7 +44,10 @@ func open() -> bool:
 	if not Curtain.is_clear():
 		return false
 	_was_paused = get_tree().paused
+	_quit_on_back = get_tree().quit_on_go_back
+	get_tree().quit_on_go_back = false
 	_refresh()
+	$CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Title.text = "Settings"
 	_controls.show()
 	_license.hide()
 	_status.hide()
@@ -65,6 +68,7 @@ func close() -> bool:
 		return false
 	_overlay.hide()
 	get_tree().paused = _was_paused
+	get_tree().quit_on_go_back = _quit_on_back
 	return true
 
 func _refresh() -> void:
@@ -76,13 +80,16 @@ func _refresh() -> void:
 
 func show_license() -> void:
 	_controls.hide()
+	$CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Title.text = "Font license"
 	_license.text = FONT_LICENSE.get_meta(&"text")
+	_license.scroll_to_line(0)
 	_license.show()
 	_close.text = "Back"
 
 func back() -> void:
 	if _license.visible:
 		_license.hide()
+		$CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Title.text = "Settings"
 		_controls.show()
 		_close.text = "Close"
 	else:
@@ -95,4 +102,5 @@ func _input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready() and is_open():
-		back()
+		# Restore automatic quitting after the window finishes dispatching Back.
+		back.call_deferred()

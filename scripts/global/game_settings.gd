@@ -37,15 +37,10 @@ func vibrate() -> void:
 
 func save_preferences() -> Error:
 	var config: ConfigFile = ConfigFile.new()
-	for key: String in ["effect_volume", "music_volume", "vibration", "theme", "effects"]:
-		var value: Variant
-		match key:
-			"effect_volume": value = effect_volume
-			"music_volume": value = music_volume
-			"vibration": value = vibration_enabled
-			"theme": value = theme
-			"effects": value = effects_enabled
-		config.set_value("settings", key, value)
+	var values: Dictionary = {"effect_volume": effect_volume, "music_volume": music_volume,
+		"vibration": vibration_enabled, "theme": theme, "effects": effects_enabled}
+	for key: String in values:
+		config.set_value("settings", key, values[key])
 	return config.save(SAVE_PATH)
 
 func load_preferences() -> void:
@@ -61,9 +56,11 @@ func load_preferences() -> void:
 	var effects: Variant = config.get_value("settings", "effects", true)
 	effects_enabled = effects if effects is bool else true
 	var selected: Variant = config.get_value("settings", "theme", 0)
-	theme = selected if selected is int and selected >= 0 and selected < 2 else 0
+	var selected_theme: int = selected if selected is int and selected >= 0 and selected < 2 else 0
 	if is_instance_valid(ScreenPalette) and ScreenPalette.is_node_ready():
-		set_theme(theme)
+		set_theme(selected_theme)
+	else:
+		theme = selected_theme
 
 func _volume(value: Variant) -> float:
 	if (value is float or value is int) and is_finite(float(value)):

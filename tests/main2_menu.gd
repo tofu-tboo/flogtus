@@ -69,15 +69,14 @@ func start() -> void:
 	scene.find_child("BackButton", true, false).pressed.emit()
 	check(menu.visible and not page.visible, "Back restores main menu")
 	scene.find_child("SettingsButton", true, false).pressed.emit()
-	var sound: CheckButton = scene.find_child("SoundToggle", true, false)
-	var old_mute: bool = AudioServer.is_bus_mute(0)
-	sound.toggled.emit(old_mute)
-	check(AudioServer.is_bus_mute(0) != old_mute, "Sound toggle controls Master bus")
-	AudioServer.set_bus_mute(0, old_mute)
-	scene.find_child("LicenseButton", true, false).pressed.emit()
-	var notice: RichTextLabel = scene.find_child("PageText", true, false)
+	var modal: Node = root.get_node("SettingsModal")
+	check(modal.is_open() and menu.visible and paused, "Settings opens global modal over the paused menu")
+	modal.show_license()
+	var notice: RichTextLabel = modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/LicenseText")
 	check(notice.text.contains("SIL OPEN FONT LICENSE") and notice.text.contains("Copyright 2012"), "License notice is accessible")
-	scene.find_child("BackButton", true, false).pressed.emit()
+	modal.back()
+	modal.close()
+	check(menu.visible and not paused, "Closing settings restores menu input")
 	if "--no-landing" in OS.get_cmdline_user_args():
 		scene.get_node("FloatingGenerator").stop = true
 		for child: Node in scene.get_children():

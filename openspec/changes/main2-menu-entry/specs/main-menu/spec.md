@@ -9,10 +9,10 @@ The menu SHALL show the title at the top and start leaf generation above the vis
 - **THEN** the title is visible, no frog exists, and generation and downward flow are already active, with no platforms initially placed inside the viewport
 
 ### Requirement: Retained menu actions
-The menu SHALL provide Play, How to Play, Settings and Exit in a vertical arrangement, without Leaderboard. Help and Settings SHALL allow returning to the menu, and Exit SHALL close the game.
+The menu SHALL provide Play, How to Play, Settings and Exit in a vertical arrangement, without Leaderboard. Help SHALL allow returning from the secondary page; Settings SHALL open the global modal above the retained menu and allow returning to the menu, and Exit SHALL close the game.
 #### Scenario: Open help or settings
-- **WHEN** the player opens either secondary page
-- **THEN** its content and a Back action are visible and Back returns to the main menu
+- **WHEN** the player opens Help or Settings
+- **THEN** Help offers Back and Settings offers a modal Close action, both returning to the main menu
 
 ### Requirement: Licensed pixel typography
 Main2 SHALL use Press Start 2P, bundle its copyright and SIL OFL 1.1 text, and make that notice accessible from Settings.
