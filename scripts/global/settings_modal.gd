@@ -18,8 +18,12 @@ var _was_paused: bool = false
 var _quit_on_back: bool = true
 
 func _ready() -> void:
-	_effect_volume.value_changed.connect(GameSettings.set_effect_volume)
-	_music_volume.value_changed.connect(GameSettings.set_music_volume)
+	_effect_volume.value_changed.connect(func(db: float) -> void:
+		GameSettings.set_effect_volume(0.0 if db <= _effect_volume.min_value else db_to_linear(db))
+	)
+	_music_volume.value_changed.connect(func(db: float) -> void:
+		GameSettings.set_music_volume(0.0 if db <= _music_volume.min_value else db_to_linear(db))
+	)
 	_vibration.toggled.connect(func(value: bool) -> void: GameSettings.vibration_enabled = value)
 	_effects.toggled.connect(func(value: bool) -> void: GameSettings.effects_enabled = value)
 	_theme.pressed.connect(func() -> void:
@@ -54,7 +58,6 @@ func open() -> bool:
 	_close.text = "Close"
 	_overlay.show()
 	get_tree().paused = true
-	_close.grab_focus()
 	return true
 
 func close() -> bool:
@@ -72,8 +75,8 @@ func close() -> bool:
 	return true
 
 func _refresh() -> void:
-	_effect_volume.set_value_no_signal(GameSettings.effect_volume)
-	_music_volume.set_value_no_signal(GameSettings.music_volume)
+	_effect_volume.set_value_no_signal(_effect_volume.min_value if GameSettings.effect_volume <= 0.0 else linear_to_db(GameSettings.effect_volume))
+	_music_volume.set_value_no_signal(_music_volume.min_value if GameSettings.music_volume <= 0.0 else linear_to_db(GameSettings.music_volume))
 	_vibration.set_pressed_no_signal(GameSettings.vibration_enabled)
 	_effects.set_pressed_no_signal(GameSettings.effects_enabled)
 	_theme.text = "Theme: " + ScreenPalette.THEME_NAMES[GameSettings.theme] + " >"

@@ -61,3 +61,6 @@ Validation: existing touch menu regression passed (MAIN2_MENU_RESULT failures=0)
 ### Menu button follow-up
 Per user request, the four main menu buttons now disable focus (including removal of the menu-return focus request), remove the Play icon, use minimum height 36 instead of 28, and keep the same dark text in normal/hover/pressed/hover-pressed/focus theme entries. Secondary-page controls remain outside this scope.
 Validation: touch menu integration and temporary rendered mouse-state/layout/color checks both passed with zero failures. The updated pressed screenshot was visually inspected. Strict spec validation and diff checks passed; no physical-device test.
+
+## Remove How to Play
+Removed HowToPlayButton, SecondaryPage and its children, help/page callbacks and node references, and unused secondary-page theme styles. The menu now has Play/Settings/Exit. ButtonsVBox retains the previous 112px minimum width. The updated touch integration passed with MAIN2_MENU_RESULT failures=0, including settings/license access and gameplay entry. Strict spec validation and diff checks passed. No new rendered/device check for this removal.

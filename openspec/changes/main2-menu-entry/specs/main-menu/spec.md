@@ -9,10 +9,10 @@ The menu SHALL show the title at the top and start leaf generation above the vis
 - **THEN** the title is visible, no frog exists, and generation and downward flow are already active, with no platforms initially placed inside the viewport
 
 ### Requirement: Retained menu actions
-The menu SHALL provide Play, How to Play, Settings and Exit in a vertical arrangement, without Leaderboard. Help SHALL allow returning from the secondary page; Settings SHALL open the global modal above the retained menu and allow returning to the menu, and Exit SHALL close the game.
-#### Scenario: Open help or settings
-- **WHEN** the player opens Help or Settings
-- **THEN** Help offers Back and Settings offers a modal Close action, both returning to the main menu
+The menu SHALL provide Play, Settings and Exit in a vertical arrangement, without How to Play or Leaderboard. Settings SHALL open the global modal above the retained menu and allow returning to the menu, and Exit SHALL close the game. Main2 SHALL have no unused secondary help page.
+#### Scenario: Open settings
+- **WHEN** the player opens Settings
+- **THEN** the modal offers a Close action returning to the main menu
 
 ### Requirement: Licensed pixel typography
 Main2 SHALL use Press Start 2P, bundle its copyright and SIL OFL 1.1 text, and make that notice accessible from Settings.
@@ -66,7 +66,7 @@ Main2 SHALL display gameplay without a camera transform. The world origin SHALL 
 - **THEN** the wave is centered at the frog's visible death position
 
 ### Requirement: Light menu button states
-The four main menu actions SHALL use the light button textures with dark text. Normal and hover states SHALL use btn_up_light; pressed and hover-pressed states SHALL use btn_down_light, driven by native mouse and touch button handling. Main menu buttons SHALL have focus disabled, a minimum height of 36 logical pixels, unchanged dark text across interactive states, and the extracted dark triangle play_icon.png on Play.
+The three main menu actions SHALL use the light button textures with dark text. Normal and hover states SHALL use btn_up_light; pressed and hover-pressed states SHALL use btn_down_light, driven by native mouse and touch button handling. Main menu buttons SHALL have focus disabled, a minimum height of 36 logical pixels, unchanged dark text across interactive states, and the extracted dark triangle play_icon.png on Play.
 #### Scenario: Press and release a menu button
 - **WHEN** a player presses a main menu button
 - **THEN** it displays the Down texture while held and returns to Up when released or cancelled

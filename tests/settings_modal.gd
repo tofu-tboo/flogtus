@@ -35,6 +35,8 @@ func run() -> void:
 	check(modal.get_node("CanvasLayer").layer == 100, "Modal layer 100 is far below curtain 1000")
 	check(not modal.is_open(), "Modal starts hidden")
 	check(modal.open(), "Open succeeds when curtain clear")
+	for button: Node in modal.find_children("*", "BaseButton", true, false):
+		check(button.focus_mode == Control.FOCUS_NONE, "Modal buttons do not accept focus: " + str(button.name))
 	check(paused, "Modal pauses underlying game")
 	var input_probe: InputProbe = InputProbe.new()
 	root.add_child(input_probe)
@@ -47,10 +49,19 @@ func run() -> void:
 	check(modal.open(), "Repeated open is idempotent")
 	var effects_slider: HSlider = modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls/EffectVolume")
 	var music_slider: HSlider = modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls/MusicVolume")
-	effects_slider.value = 0.25
-	music_slider.value = 0.75
-	check(is_equal_approx(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index("Effect")), 0.25), "Effects volume uses Effect bus")
-	check(is_equal_approx(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index("BGM")), 0.75), "Music volume uses BGM bus")
+	effects_slider.value = -45.0
+	music_slider.value = -15.0
+	check(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Effect")), -45.0), "Effects slider applies dB travel to Effect bus")
+	check(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("BGM")), -15.0), "Music slider applies dB travel to BGM bus")
+	for db: float in [-45.0, -30.0, -15.0]:
+		effects_slider.value = db
+		check(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Effect")), db), "Equal slider increments yield equal dB increments")
+	effects_slider.value = -60.0
+	check(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index("Effect")) == 0.0, "Minimum slider position is exact silence")
+	effects_slider.value = 0.0
+	check(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Effect")), 0.0), "Maximum slider position is unity gain")
+	check(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("BGM")), -15.0), "Effects slider does not change music bus")
+	effects_slider.value = -45.0
 	check(not AudioServer.is_bus_mute(0), "Settings do not mute Master")
 	var node: Node2D = Node2D.new()
 	node.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -95,9 +106,10 @@ func run() -> void:
 	check(result == 0, "New process restores saved theme at startup: " + str(child_output))
 	settings.set_effect_volume(1.0)
 	settings.load_preferences()
-	check(is_equal_approx(settings.effect_volume, 0.25) and not settings.vibration_enabled and not settings.effects_enabled and settings.theme == 1, "Preferences reload correctly")
+	check(is_equal_approx(settings.effect_volume, db_to_linear(-45.0)) and not settings.vibration_enabled and not settings.effects_enabled and settings.theme == 1, "Preferences reload correctly")
 	paused = true
 	modal.open()
+	check(is_equal_approx(effects_slider.value, -45.0), "Reloaded linear gain displays its dB position without double conversion")
 	modal.close()
 	check(paused, "Previously paused state preserved")
 	paused = false

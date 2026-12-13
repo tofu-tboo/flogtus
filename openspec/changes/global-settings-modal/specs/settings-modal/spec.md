@@ -1,6 +1,6 @@
 ## ADDED Requirements
 ### Requirement: Lotus panel presentation
-Main2 title SHALL use the intact rounded_panel_light.png with dark text; the global settings modal SHALL use lotus_panel.png. Both SHALL use fixed 16px nine-slice corners. Title text and modal controls SHALL fit the base 180x320 viewport.
+Main2 title SHALL use rounded_panel_light.png with dark, vertically centered text and equal top/bottom padding. The modal SHALL use lotus_panel_light.png. Both SHALL retain 16px nine-slice corners and fit 180x320. The input-catching overlay SHALL remain untinted.
 #### Scenario: Open main2 settings
 - **WHEN** the settings button is activated
 - **THEN** the global lotus-framed modal appears above the still-present menu at canvas layer 100 and below the curtain at 1000
@@ -24,3 +24,18 @@ VisualEffects SHALL own optional decorative motion and offer global enabled stat
 #### Scenario: Disable during leaf slosh
 - **WHEN** decorative effects is switched off while a leaf is scaling
 - **THEN** the slosh stops, original scale is restored and subsequent slosh requests do not animate
+
+### Requirement: Audio-tapered volume sliders
+The effect and music sliders SHALL map equal travel distances to equal decibel changes over -60 to 0 dB, with the minimum position producing exact silence and the maximum preserving unity gain. The stored 0..1 linear gain format SHALL remain compatible with existing saved preferences. Updating one bus SHALL not alter another bus or Master.
+#### Scenario: Adjust through the range
+- **WHEN** either slider is moved through -45, -30 and -15 dB
+- **THEN** each step increases its bus gain by 15 dB, the minimum mutes it exactly, and maximum restores 0 dB
+#### Scenario: Reopen saved preferences
+- **WHEN** the modal loads an existing linear-gain preference
+- **THEN** it displays the corresponding dB position without changing the saved gain or applying the conversion twice
+
+### Requirement: Modal control palette and focus
+The Light modal SHALL use dark text, sliders, toggles and scroll indicators. Modal buttons, including toggles, SHALL not accept focus.
+#### Scenario: Open and interact with the Light modal
+- **WHEN** the player opens settings and operates its buttons
+- **THEN** controls remain legible against the Light panel and buttons show no focus decoration
