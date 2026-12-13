@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5od0ux72a8oq"
-path="res://.godot/imported/switch_off_dark.svg-f7e48c73407ea2724f89106dd761e8df.ctex"
+uid="uid://4ivarnofdnpx"
+path="res://.godot/imported/slider_fill_light.svg-335cc739de039f75afe9bf50a8eecacf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/ui/switch_off_dark.svg"
-dest_files=["res://.godot/imported/switch_off_dark.svg-f7e48c73407ea2724f89106dd761e8df.ctex"]
+source_file="res://textures/ui/slider_fill_light.svg"
+dest_files=["res://.godot/imported/slider_fill_light.svg-335cc739de039f75afe9bf50a8eecacf.ctex"]
 
 [params]
 

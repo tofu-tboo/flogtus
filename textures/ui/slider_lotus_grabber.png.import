@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://721rebhvsso0"
-path="res://.godot/imported/btn_down.png-61b113e1b00063766e718ce2ca895a3f.ctex"
+uid="uid://c03a64soeg5m8"
+path="res://.godot/imported/slider_lotus_grabber.png-82424b4caaf1e659334da35c2fa6b28a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/ui/btn_down.png"
-dest_files=["res://.godot/imported/btn_down.png-61b113e1b00063766e718ce2ca895a3f.ctex"]
+source_file="res://textures/ui/slider_lotus_grabber.png"
+dest_files=["res://.godot/imported/slider_lotus_grabber.png-82424b4caaf1e659334da35c2fa6b28a.ctex"]
 
 [params]
 

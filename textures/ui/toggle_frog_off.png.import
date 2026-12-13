@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5bf3heu64d5q"
-path="res://.godot/imported/btn_up.png-cfcc8e15cacc39614527356103040554.ctex"
+uid="uid://cbrbrphbwdiay"
+path="res://.godot/imported/toggle_frog_off.png-de956a776daef02cef7fb3509eaa82ff.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/ui/btn_up.png"
-dest_files=["res://.godot/imported/btn_up.png-cfcc8e15cacc39614527356103040554.ctex"]
+source_file="res://textures/ui/toggle_frog_off.png"
+dest_files=["res://.godot/imported/toggle_frog_off.png-de956a776daef02cef7fb3509eaa82ff.ctex"]
 
 [params]
 

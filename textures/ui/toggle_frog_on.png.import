@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4b7lhi3wphco"
-path="res://.godot/imported/slider_grabber_dark.svg-6b0fd9d4b2d914dd7f3c1d350354b55b.ctex"
+uid="uid://dbgmf4riynkj0"
+path="res://.godot/imported/toggle_frog_on.png-538e5194cd0deeecec505fc7b97f1cd0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/ui/slider_grabber_dark.svg"
-dest_files=["res://.godot/imported/slider_grabber_dark.svg-6b0fd9d4b2d914dd7f3c1d350354b55b.ctex"]
+source_file="res://textures/ui/toggle_frog_on.png"
+dest_files=["res://.godot/imported/toggle_frog_on.png-538e5194cd0deeecec505fc7b97f1cd0.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

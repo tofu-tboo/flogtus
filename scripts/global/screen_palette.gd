@@ -1,6 +1,13 @@
 extends Node
 
-const THEME_NAMES: PackedStringArray = ["Forest", "Reverse"]
+const THEME_NAMES: PackedStringArray = ["Default", "Reverse", "Jungle", "Autumn", "Rainy", "Blossom", "Retro"]
+const THEME_COLORS: Dictionary = {
+	"Jungle": [Color("#235333"), Color("#d5eea5")],
+	"Autumn": [Color("#4e4034"), Color("#e8d8b5")],
+	"Retro": [Color("#49385c"), Color("#f4deb1")],
+	"Rainy": [Color("#304653"), Color("#dce7ea")],
+	"Blossom": [Color("#85536e"), Color("#f1dfe7")],
+}
 
 var _base_dark: Color
 var _base_light: Color
@@ -31,7 +38,10 @@ func _ready() -> void:
 func set_theme(index: int) -> bool:
 	if index < 0 or index >= THEME_NAMES.size():
 		return false
-	return set_colors(_base_dark if index == 0 else _base_light, _base_light if index == 0 else _base_dark)
+	if index < 2:
+		return set_colors(_base_dark if index == 0 else _base_light, _base_light if index == 0 else _base_dark)
+	var colors: Array = THEME_COLORS[THEME_NAMES[index]]
+	return set_colors(colors[0], colors[1])
 
 func set_colors(dark: Color, light: Color) -> bool:
 	if not _can_change() or not _valid_color(dark) or not _valid_color(light):

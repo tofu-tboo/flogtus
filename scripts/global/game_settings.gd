@@ -56,7 +56,7 @@ func load_preferences() -> void:
 	var effects: Variant = config.get_value("settings", "effects", true)
 	effects_enabled = effects if effects is bool else true
 	var selected: Variant = config.get_value("settings", "theme", 0)
-	var selected_theme: int = selected if selected is int and selected >= 0 and selected < 2 else 0
+	var selected_theme: int = selected if selected is int and selected >= 0 and selected < ScreenPalette.THEME_NAMES.size() else 0
 	if is_instance_valid(ScreenPalette) and ScreenPalette.is_node_ready():
 		set_theme(selected_theme)
 	else:

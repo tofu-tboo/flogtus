@@ -11,10 +11,20 @@ func check(ok: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 func _initialize() -> void:
+	if "--startup-extra-theme-check" in OS.get_cmdline_user_args():
+		check_extra_startup.call_deferred()
+		return
 	if "--startup-theme-check" in OS.get_cmdline_user_args():
 		check_startup.call_deferred()
 		return
 	run.call_deferred()
+
+func check_extra_startup() -> void:
+	var palette: Node = root.get_node("ScreenPalette")
+	check(root.get_node("GameSettings").theme == 5, "Additional saved theme loads at startup")
+	check(palette.dark_color.is_equal_approx(Color("#85536e")) and palette.light_color.is_equal_approx(Color("#f1dfe7")), "Blossom colors load before reveal")
+	check(not root.get_node("Curtain").is_clear(), "Additional theme restores under the covered curtain")
+	quit(1 if failures else 0)
 
 func check_startup() -> void:
 	check(root.get_node("GameSettings").theme == 1, "Saved theme is loaded before startup reveal")
@@ -34,7 +44,12 @@ func run() -> void:
 	await create_timer(0.8).timeout
 	check(modal.get_node("CanvasLayer").layer == 100, "Modal layer 100 is far below curtain 1000")
 	check(not modal.is_open(), "Modal starts hidden")
-	check(modal.open(), "Open succeeds when curtain clear")
+	check(await modal.open(), "Open succeeds when curtain clear")
+	var heading: Control = modal.find_child("TitlePanel", true, false)
+	var frame: Control = modal.get_node("CanvasLayer/Overlay/Center/Panel")
+	check(is_equal_approx(heading.get_global_rect().get_center().y, frame.get_global_rect().position.y), "Half of heading extends above the modal")
+	check(is_equal_approx(heading.get_global_rect().get_center().x, frame.get_global_rect().get_center().x), "Heading centered horizontally")
+	check(heading.size.y >= 30.0, "Heading has increased height and padding")
 	for button: Node in modal.find_children("*", "BaseButton", true, false):
 		check(button.focus_mode == Control.FOCUS_NONE, "Modal buttons do not accept focus: " + str(button.name))
 	check(paused, "Modal pauses underlying game")
@@ -46,9 +61,24 @@ func run() -> void:
 	root.push_input(key, true)
 	check(input_probe.events == 0, "Underlying game input is blocked while modal is open")
 	check(not quit_on_go_back, "Device Back does not automatically quit while modal is open")
-	check(modal.open(), "Repeated open is idempotent")
+	check(await modal.open(), "Repeated open is idempotent")
 	var effects_slider: HSlider = modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls/EffectVolume")
 	var music_slider: HSlider = modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls/MusicVolume")
+	check(effects_slider.get_theme_stylebox("grabber_area").get_minimum_size().y == 4.0, "Filled slider track is 4 pixels high")
+	check(effects_slider.get_theme_stylebox("slider").get_minimum_size().y == 4.0, "Unfilled slider track is 4 pixels high")
+	var expected_sizes: Array[Vector2i] = [Vector2i(14, 14), Vector2i(14, 14), Vector2i(20, 20), Vector2i(20, 20), Vector2i(26, 28), Vector2i(26, 28)]
+	var test_values: Array[float] = [-60.0, -41.0, -40.0, -21.0, -20.0, 0.0]
+	for i: int in range(test_values.size()):
+		effects_slider.value = test_values[i]
+		var grabber: Texture2D = effects_slider.get_theme_icon("grabber")
+		check(grabber.get_image().get_used_rect().size == expected_sizes[i], "Flower stage matches slider third at " + str(test_values[i]))
+		check(grabber.get_size() == Vector2(28, 28), "All flower stages keep identical control bounds")
+	check(modal.get_node("CanvasLayer/Overlay/Center/Panel/HeaderAnchor/TitlePanel/Title").get_theme_font_size("font_size") == 10, "Header font size retained")
+	check(modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls/EffectLabel").get_theme_font_size("font_size") == 7, "Body font size reduced")
+	var previous_volume: float = settings.effect_volume
+	effects_slider.set_display_value(-30.0)
+	check(settings.effect_volume == previous_volume, "Silent refresh does not change stored volume")
+	check(effects_slider.get_theme_icon("grabber").get_image().get_used_rect().size == Vector2i(20, 20), "Silent refresh updates flower stage")
 	effects_slider.value = -45.0
 	music_slider.value = -15.0
 	check(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Effect")), -45.0), "Effects slider applies dB travel to Effect bus")
@@ -86,6 +116,32 @@ func run() -> void:
 	node.queue_free()
 	await process_frame
 	check(effects._active.is_empty(), "Freed target cleans up global effect tracking")
+	var controls: Node = modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls")
+	check(controls.get_child(-1).name == "Theme", "Theme is the final settings item")
+	var palette: Node = root.get_node("ScreenPalette")
+	check(palette.THEME_NAMES == PackedStringArray(["Default", "Reverse", "Jungle", "Autumn", "Rainy", "Blossom", "Retro"]), "Seven theme names and order match")
+	var pairs: Array[String] = []
+	for index: int in range(7):
+		check(settings.set_theme(index), "Theme selection accepted: " + str(index))
+		var pair: String = palette.dark_color.to_html(false) + ":" + palette.light_color.to_html(false)
+		check(not pairs.has(pair), "Each theme has a distinct palette")
+		pairs.append(pair)
+		var dark_luma: float = palette.dark_color.srgb_to_linear().get_luminance()
+		var light_luma: float = palette.light_color.srgb_to_linear().get_luminance()
+		check((maxf(dark_luma, light_luma) + 0.05) / (minf(dark_luma, light_luma) + 0.05) >= 4.5, "Theme contrast is at least 4.5:1")
+		check(settings.save_preferences() == OK, "Theme saves")
+		settings.load_preferences()
+		check(settings.theme == index, "Theme index reloads: " + str(index))
+	check(settings.set_theme(5), "Select Blossom for startup check")
+	check(settings.save_preferences() == OK, "Save Blossom for startup check")
+	var extra_output: Array = []
+	var extra_result: int = OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--script", "tests/settings_modal.gd", "--", "--startup-extra-theme-check"], extra_output, true)
+	check(extra_result == 0, "Added theme survives new process startup: " + str(extra_output))
+	check(settings.set_theme(0), "Theme cycle starts at Default")
+	var theme_button: Button = controls.get_node("Theme")
+	for index: int in range(1, 8):
+		theme_button.pressed.emit()
+		check(settings.theme == index % 7, "Theme button cycles and wraps")
 	settings.vibration_enabled = false
 	settings.effects_enabled = false
 	check(settings.set_theme(1), "Theme changes while modal pauses game")
@@ -98,7 +154,7 @@ func run() -> void:
 	await process_frame
 	check(modal.is_open(), "License Back returns to settings")
 	check(not modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/LicenseText").visible, "Device Back exits license view first")
-	check(modal.close(), "Close saves preferences")
+	check(await modal.close(), "Close saves preferences")
 	check(not paused, "Close restores unpaused state")
 	check(quit_on_go_back, "Close restores automatic device Back policy")
 	var child_output: Array = []
@@ -108,14 +164,14 @@ func run() -> void:
 	settings.load_preferences()
 	check(is_equal_approx(settings.effect_volume, db_to_linear(-45.0)) and not settings.vibration_enabled and not settings.effects_enabled and settings.theme == 1, "Preferences reload correctly")
 	paused = true
-	modal.open()
+	await modal.open()
 	check(is_equal_approx(effects_slider.value, -45.0), "Reloaded linear gain displays its dB position without double conversion")
-	modal.close()
+	await modal.close()
 	check(paused, "Previously paused state preserved")
 	paused = false
 	var curtain: Node = root.get_node("Curtain")
 	await curtain.fade_out()
-	check(not modal.open(), "Cannot open during curtain coverage")
+	check(not await modal.open(), "Cannot open during curtain coverage")
 	check(not settings.set_theme(0), "Covered curtain locks theme changes")
 	await curtain.fade_in()
 	check(curtain.is_clear(), "Essential curtain remains active when effects disabled")
@@ -127,11 +183,11 @@ func run() -> void:
 	bad.save("user://settings.cfg")
 	settings.load_preferences()
 	check(settings.effect_volume == 1.0 and settings.music_volume == 1.0 and settings.theme == 0 and settings.vibration_enabled, "Malformed settings safely use defaults")
-	modal.open()
+	await modal.open()
 	modal.show_license()
-	modal.close()
-	modal.open()
-	check(modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Title").text == "Settings", "Reopening resets the license title")
+	await modal.close()
+	await modal.open()
+	check(modal.get_node("CanvasLayer/Overlay/Center/Panel/HeaderAnchor/TitlePanel/Title").text == "Settings", "Reopening resets the license title")
 	var close_button: Button = modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Close")
 	for pressed: bool in [true, false]:
 		var click: InputEventMouseButton = InputEventMouseButton.new()
@@ -139,13 +195,15 @@ func run() -> void:
 		click.button_index = MOUSE_BUTTON_LEFT
 		click.pressed = pressed
 		root.push_input(click, true)
+	await create_timer(0.35).timeout
 	check(not modal.is_open() and not paused, "Native close button receives input while underlying game is paused")
-	modal.open()
+	await modal.open()
 	modal.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	check(not quit_on_go_back, "Device Back keeps quitting disabled until window dispatch completes")
 	root.go_back_requested.emit()
 	await process_frame
 	await process_frame
+	await create_timer(0.35).timeout
 	check(not modal.is_open() and quit_on_go_back, "Deferred device Back closes modal and restores policy without quitting")
 	input_probe.queue_free()
 	if had_file:

@@ -1,0 +1,40 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/ui/btn_up_light.png" id="6_button_up"]
+[ext_resource type="Texture2D" path="res://textures/ui/btn_down_light.png" id="7_button_down"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_button_up"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+texture = ExtResource("6_button_up")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_button_down"]
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+texture = ExtResource("7_button_down")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[resource]
+Button/styles/normal = SubResource("StyleBoxTexture_button_up")
+Button/styles/hover = SubResource("StyleBoxTexture_button_up")
+Button/styles/pressed = SubResource("StyleBoxTexture_button_down")
+Button/styles/hover_pressed = SubResource("StyleBoxTexture_button_down")
+Button/styles/disabled = SubResource("StyleBoxTexture_button_up")
+Button/colors/font_color = Color(0.184314, 0.243137, 0.203922, 1)
+Button/colors/font_hover_color = Color(0.184314, 0.243137, 0.203922, 1)
+Button/colors/font_pressed_color = Color(0.184314, 0.243137, 0.203922, 1)
+Button/colors/font_hover_pressed_color = Color(0.184314, 0.243137, 0.203922, 1)
+Button/colors/font_focus_color = Color(0.184314, 0.243137, 0.203922, 1)
+Button/constants/outline_size = 0
+

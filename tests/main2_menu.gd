@@ -66,12 +66,13 @@ func start() -> void:
 	check(scene.get_node_or_null("Menu/SecondaryPage") == null, "Unused secondary page is removed")
 	scene.find_child("SettingsButton", true, false).pressed.emit()
 	var modal: Node = root.get_node("SettingsModal")
+	await create_timer(0.35).timeout
 	check(modal.is_open() and menu.visible and paused, "Settings opens global modal over the paused menu")
 	modal.show_license()
 	var notice: RichTextLabel = modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/LicenseText")
 	check(notice.text.contains("SIL OPEN FONT LICENSE") and notice.text.contains("Copyright 2012"), "License notice is accessible")
 	modal.back()
-	modal.close()
+	await modal.close()
 	check(menu.visible and not paused, "Closing settings restores menu input")
 	if "--no-landing" in OS.get_cmdline_user_args():
 		scene.get_node("FloatingGenerator").stop = true
