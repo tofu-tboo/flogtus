@@ -180,25 +180,11 @@ custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 text = "Visual FX"
 
-[node name="License" type="Button" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls"]
-focus_mode = 0
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
-text = "Font license"
-
 [node name="Theme" type="Button" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Controls"]
 focus_mode = 0
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 text = "Theme: Default >"
-
-[node name="LicenseText" type="RichTextLabel" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content"]
-visible = false
-custom_minimum_size = Vector2(0, 160)
-layout_mode = 2
-theme_override_constants/line_separation = 4
-fit_content = false
-scroll_active = true
 
 [node name="Status" type="Label" parent="CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content"]
 visible = false

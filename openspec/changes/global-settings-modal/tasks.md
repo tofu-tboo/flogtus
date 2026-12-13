@@ -22,3 +22,11 @@
 - [x] Refine Jungle and Blossom, rename existing Retro to Autumn without shifting saved indices, add a distinct Retro palette, and verify all seven themes.
 
 - [x] Center and narrow Close, increase height, and verify shared textured-button two-pixel pressed feedback.
+
+- [x] Move font notices out of settings into a dedicated Credits menu/modal, share modal lifecycle, omit MIT notices per user preference, and verify menu fit and modal input behavior.
+
+- [x] Separate Credits scroll area from bottom Close, distinguish attribution and license font sizes, and use square pixel-style scroll handle.
+
+- [x] Keep Close button node lookup and signal wiring local to each modal scene after changing the Credits hierarchy.
+
+- [x] Keep Credits vertical scrollbar visible and enable touch drag scrolling.

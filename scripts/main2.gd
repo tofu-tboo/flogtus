@@ -9,10 +9,14 @@ func _ready() -> void:
 	River.init_game()
 	play_button.pressed.connect(_start_game)
 	$Menu/MainUI/MarginContainer/LayoutVBox/BottomHalf/ButtonsVBox/SettingsButton.pressed.connect(_show_settings)
+	$Menu/MainUI/MarginContainer/LayoutVBox/BottomHalf/ButtonsVBox/CreditsButton.pressed.connect(_show_credits)
 	$Menu/MainUI/MarginContainer/LayoutVBox/BottomHalf/ButtonsVBox/ExitButton.pressed.connect(get_tree().quit)
 
 func _show_settings() -> void:
 	SettingsModal.open()
+
+func _show_credits() -> void:
+	CreditsModal.open()
 
 func _start_game() -> void:
 	if _starting:

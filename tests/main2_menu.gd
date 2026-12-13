@@ -68,12 +68,22 @@ func start() -> void:
 	var modal: Node = root.get_node("SettingsModal")
 	await create_timer(0.35).timeout
 	check(modal.is_open() and menu.visible and paused, "Settings opens global modal over the paused menu")
-	modal.show_license()
-	var notice: RichTextLabel = modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/LicenseText")
-	check(notice.text.contains("SIL OPEN FONT LICENSE") and notice.text.contains("Copyright 2012"), "License notice is accessible")
-	modal.back()
 	await modal.close()
 	check(menu.visible and not paused, "Closing settings restores menu input")
+	scene.find_child("CreditsButton", true, false).pressed.emit()
+	await create_timer(0.35).timeout
+	var credits: Node = root.get_node("CreditsModal")
+	check(credits.is_open() and menu.visible and paused, "Credits opens over paused menu")
+	var notice: RichTextLabel = credits.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/CreditsText")
+	check(notice.text.contains("SIL OPEN FONT LICENSE") and notice.text.contains("Copyright 2012"), "Credits contains complete font notice")
+	check(not notice.text.contains("MIT License"), "Credits omits MIT notice per preference")
+	check(not await modal.open(), "Modal cannot open over Credits")
+	credits.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	root.go_back_requested.emit()
+	await create_timer(0.35).timeout
+	check(not credits.is_open() and menu.visible and not paused, "Device Back closes Credits and restores menu")
+	for node: Node in scene.find_children("*Button", "Button", true, false):
+		check(root.get_visible_rect().encloses(node.get_global_rect()), "Menu button fits viewport: " + node.name)
 	if "--no-landing" in OS.get_cmdline_user_args():
 		scene.get_node("FloatingGenerator").stop = true
 		for child: Node in scene.get_children():

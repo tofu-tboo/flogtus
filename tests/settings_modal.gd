@@ -146,14 +146,7 @@ func run() -> void:
 	settings.effects_enabled = false
 	check(settings.set_theme(1), "Theme changes while modal pauses game")
 	check(root.get_node("ScreenPalette").dark_color.r > 0.9, "Reverse theme is applied")
-	modal.show_license()
-	check(modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/LicenseText").text.contains("SIL OPEN FONT LICENSE"), "License accessible in modal")
-	modal.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
-	root.go_back_requested.emit()
-	await process_frame
-	await process_frame
-	check(modal.is_open(), "License Back returns to settings")
-	check(not modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/LicenseText").visible, "Device Back exits license view first")
+	check(controls.get_node_or_null("License") == null, "Font license row moved to Credits")
 	check(await modal.close(), "Close saves preferences")
 	check(not paused, "Close restores unpaused state")
 	check(quit_on_go_back, "Close restores automatic device Back policy")
@@ -184,10 +177,9 @@ func run() -> void:
 	settings.load_preferences()
 	check(settings.effect_volume == 1.0 and settings.music_volume == 1.0 and settings.theme == 0 and settings.vibration_enabled, "Malformed settings safely use defaults")
 	await modal.open()
-	modal.show_license()
 	await modal.close()
 	await modal.open()
-	check(modal.get_node("CanvasLayer/Overlay/Center/Panel/HeaderAnchor/TitlePanel/Title").text == "Settings", "Reopening resets the license title")
+	check(modal.get_node("CanvasLayer/Overlay/Center/Panel/HeaderAnchor/TitlePanel/Title").text == "Settings", "Reopening keeps the Settings title")
 	var close_button: Button = modal.get_node("CanvasLayer/Overlay/Center/Panel/Margin/Scroll/Content/Close")
 	for pressed: bool in [true, false]:
 		var click: InputEventMouseButton = InputEventMouseButton.new()

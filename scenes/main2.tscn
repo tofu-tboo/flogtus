@@ -104,6 +104,12 @@ focus_mode = 0
 layout_mode = 2
 text = "Settings"
 
+[node name="CreditsButton" type="Button" parent="Menu/MainUI/MarginContainer/LayoutVBox/BottomHalf/ButtonsVBox"]
+custom_minimum_size = Vector2(0, 36)
+focus_mode = 0
+layout_mode = 2
+text = "Credits"
+
 [node name="ExitButton" type="Button" parent="Menu/MainUI/MarginContainer/LayoutVBox/BottomHalf/ButtonsVBox" unique_id=1545593362]
 custom_minimum_size = Vector2(0, 36)
 focus_mode = 0

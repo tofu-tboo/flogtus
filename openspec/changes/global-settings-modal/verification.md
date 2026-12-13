@@ -78,3 +78,11 @@ Palette refinement supersedes the earlier six-theme table: Jungle #235333/#D5EEA
 Button polish: main-menu buttons and modal Close share objects/menu_button_theme.tres, with light up/down textures and stable dark text. Content padding compensates the pixel font’s visible glyph alignment. Rendered modal checked; settings regression rerun.
 
 Close resized to centered 96x32; panel height increased to 272 to retain full visibility. Shared button pressed style changes top/bottom content margins from 5/7 to 7/5, keeping total padding constant and moving content two viewport pixels. Native pressed-state render and release restoration checked on Settings and Close; seven-theme render and settings regression passed. At 3x raster scale, Close glyph top edge rounds by one screen pixel while its bottom edge moves six screen pixels.
+
+Credits migration: settings font-license UI removed; CreditsButton opens separate global CreditsModal with font attribution and packaged OFL 1.1 text only (no MIT notice). Shared menu_modal lifecycle preserves transition blocking, outside dismissal and pause/Back policy. Isolated settings, modal-transition and main2 --no-landing tests passed. Mobile renderer preview passed menu/Close bounds, scrollable notice, outside dismissal and reopen reset checks. Screenshots inspected at 180x320 logical resolution. Asset/audio authorship and production-device behavior remain unverified.
+
+Follow-up fix: moved Close lookup and signal connection from shared MenuModal into each scene-specific script because Settings and Credits have different child layouts.
+
+Credits scrolling follow-up: vertical scrollbar set to always visible; ScrollContainer drag deadzone set to 8 logical pixels for touch scrolling.
+
+Scrollbar follow-up: applied Credits theme directly to ScrollContainer and made its child RichTextLabel pass pointer/touch drags to the parent. Removed unsupported VScrollBar width constant; pixel handle now derives visible width from square StyleBox margins.

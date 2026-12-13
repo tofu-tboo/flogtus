@@ -5,7 +5,7 @@ Main2 title SHALL use rounded_panel_light.png with dark, vertically centered tex
 - **WHEN** the settings button is activated
 - **THEN** the global lotus-framed modal appears above the still-present menu at canvas layer 100 and below the curtain at 1000
 ### Requirement: Modal input and lifetime
-The modal SHALL remain available across scene replacement, process while paused, pause underlying game input/progression while open and restore the previously existing pause state on close. Repeated opens SHALL be harmless. Opens during curtain coverage SHALL fail. Close, Escape and device Back SHALL dismiss the modal; the license subview Back SHALL return to settings.
+The modal SHALL remain available across scene replacement, process while paused, pause underlying game input/progression while open and restore the previously existing pause state on close. Repeated opens SHALL be harmless. Opens during curtain coverage SHALL fail. Close, Escape and device Back SHALL dismiss the modal; the credits view Back SHALL return to settings.
 #### Scenario: Open over an already paused game
 - **WHEN** settings is opened and closed while the game was paused
 - **THEN** the game remains paused afterward
@@ -18,7 +18,7 @@ The modal SHALL expose separate effect/music volume, vibration on/off, theme sel
 Theme colors SHALL remain owned by ScreenPalette, offering Default, Reverse, Jungle, Autumn, Rainy, Blossom and Retro in that order. Saved themes SHALL apply before startup reveal. Later changes SHALL respect the fully-clear curtain lock. Mobile jump haptics SHALL be requested only when vibration is enabled.
 #### Scenario: Reopen settings
 - **WHEN** the player reopens settings
-- **THEN** controls reflect the current values and the supplied font license remains accessible
+- **THEN** controls reflect the current values; font notices are accessible through the separate main-menu Credits modal
 ### Requirement: Global optional decorative effects
 VisualEffects SHALL own optional decorative motion and offer global enabled state and shader-global effects_enabled. Disabling SHALL immediately stop active decorative tweens and restore their target properties. Target destruction and overlapping slosh requests SHALL clean up safely. Essential jump/entry motion, water waves, palette and curtain SHALL remain operational independently.
 #### Scenario: Disable during leaf slosh
@@ -35,7 +35,7 @@ The effect and music sliders SHALL map equal travel distances to equal decibel c
 - **THEN** it displays the corresponding dB position without changing the saved gain or applying the conversion twice
 
 ### Requirement: Modal control palette and focus
-The Dark modal SHALL use light body text at size 7, sliders, toggles and scroll indicators, with a horizontally centered Light header panel straddling the modal top edge by half its height. Its dark text SHALL have generous symmetric padding. The header SHALL stay outside the scrollable body, whose top spacing SHALL prevent overlap. The license view SHALL reuse this header panel. Header text SHALL retain size 10. Modal buttons, including toggles, SHALL not accept focus.
+The Dark modal SHALL use light body text at size 7, sliders, toggles and scroll indicators, with a horizontally centered Light header panel straddling the modal top edge by half its height. Its dark text SHALL have generous symmetric padding. The header SHALL stay outside the scrollable body, whose top spacing SHALL prevent overlap. The separate Credits modal SHALL reuse the same header appearance. Header text SHALL retain size 10. Modal buttons, including toggles, SHALL not accept focus.
 #### Scenario: Open and interact with the Dark modal
 - **WHEN** the player opens settings and operates its buttons
 - **THEN** controls remain legible against the Dark panel and buttons show no focus decoration
@@ -78,3 +78,14 @@ Buttons using the shared light up/down theme SHALL move their label down two vie
 #### Scenario: Press and release a textured button
 - **WHEN** a main-menu button or modal Close is pressed and released
 - **THEN** its label moves down two pixels only during the press and returns on release
+
+### Requirement: Dedicated main-menu credits
+Main2 SHALL offer Credits between Settings and Exit using the shared button theme, fitting 180x320. Settings SHALL remove its font-license UI. A separate Credits modal SHALL show Press Start 2P attribution and the complete packaged OFL 1.1 notice, without MIT notices. Credits SHALL reuse modal presentation, pause restoration, curtain guard and input behavior without modifying preferences.
+
+#### Scenario: Read credits and return
+- **WHEN** the player selects Credits from the menu
+- **THEN** the paused menu remains behind a scrollable Credits modal with complete notices, and Close, Back or an outside press restores the menu after the exit transition
+
+The Credits view SHALL visually distinguish section headings and attribution from the full license text using different font sizes. Its scroll handle SHALL use square pixel-style shapes without SVG artwork. Close SHALL remain anchored below the scroll viewport while the credits text occupies the expanded scroll area.
+
+The Credits scroll viewport SHALL keep its pixel-style vertical scrollbar visible and support touch dragging with a short gesture deadzone.

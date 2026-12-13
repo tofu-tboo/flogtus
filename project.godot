@@ -36,6 +36,7 @@ GameSettings="*res://scripts/global/game_settings.gd"
 Curtain="*res://objects/curtain.tscn"
 ScreenPalette="*res://objects/screen_palette.tscn"
 SettingsModal="*res://objects/settings_modal.tscn"
+CreditsModal="*res://objects/credits_modal.tscn"
 
 [debug]
 
